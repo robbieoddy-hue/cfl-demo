@@ -4,7 +4,7 @@
 const $ = (s) => document.querySelector(s);
 const app = $("#app");
 let D = null, I = {}, SUBS = {}, LIVE = {}, MSGS = [], db = null, sample = null;
-const LS = { subs: "ccg3-subs", draft: "ccg3-draft", div: "ccg3-div", role: "ccg2-role", msgs: "ccg2-msgs" };
+const LS = { subs: "ccg3-subs", draft: "ccg3-draft", div: "ccg3-div", role: "ccg2-role", msgs: "ccg2-msgs", me: "ccg3-me" };
 
 // ---------- helpers ----------
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -169,7 +169,7 @@ function stats(divId) {
 // ---------- shell ----------
 const IC = { home: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M9 20v-6h6v6"/>', dash: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>', matchups: '<path d="M4 6h10M4 12h10M4 18h10M17 5l2 2 3-3M17 11l2 2 3-3"/>', standings: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>', players: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 11a3 3 0 1 0 0-6M21 20c0-2-1-4-4-5"/>', playoffs: '<path d="M4 5h5v6h5M4 19h5v-6M14 11h6"/>', teams: '<path d="M8 3l-5 3 2 4 3-1v12h8V9l3 1 2-4-5-3c-1 2-2 3-4 3s-3-1-4-3z"/>', schedule: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>', courses: '<path d="M6 21V4l10 4-10 4"/><path d="M3 21h18"/>', submit: '<path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6M9 8h3"/>', faq: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>', rules: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>', contact: '<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>', live: '<circle cx="12" cy="12" r="3"/><path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>' };
 const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
-const NAV_H = () => [["home", "Home", "home"], ...(can("submit") ? [["lineups", "Lineups", "players"], ["submit", "Live scoring", "live"]] : []), ...(can("admin") ? [["ghin", "GHIN & watchlist", "dash"], ["weather", "Weather & schedule", "live"]] : [])];
+const NAV_H = () => [["home", "Home", "home"], ...(role !== "guest" ? [["me", "My profile", "players"]] : []), ...(can("submit") ? [["lineups", "Lineups", "players"], ["submit", "Live scoring", "live"]] : []), ...(can("admin") ? [["ghin", "GHIN & watchlist", "dash"], ["weather", "Weather & schedule", "live"]] : [])];
 const NAV_S = [["dash", "Division dashboard", "dash"], ["matchups", "Scorecards & schedule", "matchups"], ["standings", "Standings & playoffs", "standings"], ["players", "Players & partners", "players"], ["teams", "Teams & home courses", "teams"]];
 const NAV_M = [["join", "Join the league", "players"], ["faq", "Help & FAQ", "faq"], ["rules", "Format & rules", "rules"], ["contact", "Contact us", "contact"]];
 const navHtml = (list, cur) => list.map(([k, label, ic]) => `<a href="#${k}" class="${cur === k ? "on" : ""}">${svg(ic)}<span>${esc(label)}</span></a>`).join("");
@@ -180,6 +180,7 @@ function shell(route) {
   $("#snav").innerHTML = navHtml(NAV_S, cur);
   $("#mnav").innerHTML = navHtml(NAV_M, cur);
   document.querySelectorAll("#tnav a").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + cur));
+  const mt = $("#meTop"); if (mt) { const on = role !== "guest" && D; mt.style.display = on ? "" : "none"; if (on) { const me = meId(); mt.innerHTML = `${av(me)}<span>${esc(pname(me).split(" ")[0])}</span>`; mt.classList.toggle("on", route === "me"); } }
   $("#side").classList.remove("open"); $("#burger").setAttribute("aria-expanded", "false");
 }
 let PHI = 0;
@@ -213,8 +214,6 @@ V.home = () => {
   const stt = `<div class="wt stt"><b>${holes.toLocaleString()}</b><span>holes logged this season</span></div>`;
   const stc = `<div class="wt stt"><b>${D.clubs.length}</b><span>New Jersey clubs in the pilot</span></div>`;
   const row1 = [photos[0], sd, photos[1], stc, photos[2], stt, photos[3]].join(""), row2 = [photos[4], photos[5], stt, photos[6], photos[7], sd].join("");
-  const live = D.matches.filter(isLive);
-  const latest = all.sort((a, b) => b.m.teeTime.localeCompare(a.m.teeTime)).slice(0, 5);
   const how = [["flag", "Play for your club", "Your club fields a team of 10–16. Every match is your club against another, home and away."], ["users", "Two-person scrambles", "Four pairings a side, each playing the pairing across from it. Pick the better shot, play from there."], ["calendar", "One match a week", "9 holes on weeknights or 18 on weekends, depending on your division. 8 weeks, then 2 weeks of playoffs."], ["trophy", "Straight up, every point counts", "Gross only. GHIN just sets your division. Front 9, Back 9 and Overall points per pairing; halved holes are dead."]];
   const ico = { flag: "M5 21V4h11l-2 4 2 4H5", users: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 10a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6m5 16a6 6 0 0 0-4-5.6", calendar: "M4 6h16v15H4zM4 10h16M9 3v5M15 3v5", trophy: "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4", user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0", shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", book: "M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 19V5", help: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zm-2.5-13a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01" };
   const svg = (k) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ico[k]}"/></svg>`;
@@ -225,10 +224,6 @@ V.home = () => {
     <div class="gcta"><a class="btn" href="#join">Register to play</a><a class="btn o light" href="#join-club">Bring CGL to your club</a></div></div></section>
     <div class="pg">
     <div class="howc"><div class="howh"><div><p class="lab" style="margin:0">New to Cross Club Golf?</p><h2 style="margin:4px 0 0">How the league works</h2></div><a class="lnk" href="#rulebook-cheat">Rules on one page →</a></div><div class="howg">${how.map(([k, t, p]) => `<div class="howi"><span class="howic">${svg(k)}</span><b>${t}</b><p class="note">${p}</p></div>`).join("")}</div></div>
-    ${live.length ? `<h2 style="margin-bottom:12px"><span class="pill live">● Live now</span> ${live.length} match${live.length > 1 ? "es" : ""} in progress</h2><div class="livebar" style="margin-bottom:26px">${live.map(mcard).join("")}</div>` : ""}
-    <div class="g2"><div><div class="lhh"><h2 style="margin:0">Latest results</h2><a class="lnk" href="#matchups">All scorecards →</a></div><div class="mcards" style="grid-template-columns:1fr">${latest.map(({ m }) => mcard(m)).join("")}</div></div>
-    <div><div class="lhh"><h2 style="margin:0">${esc(divName(d))}</h2><a class="lnk" href="#standings">Full standings →</a></div><div class="tw"><table><thead><tr><th class="l">Team</th>${th("W-L-T", "wlt")}${th("PF", "pf")}${th("Form", "form", "l")}</tr></thead><tbody>${st.map((s) => `<tr class="${s.rank === d.playoffTeams ? "cut" : ""}"><td class="l"><div class="tc"><span class="rk">${s.rank}</span>${tl(s.id, true)}</div></td><td><b>${s.w}-${s.l}-${s.t}</b></td><td>${fmt(s.pf)}</td><td class="l">${formChips(s.form)}</td></tr>`).join("")}</tbody></table></div>
-    <p class="note" style="margin:10px 0 0">Top ${d.playoffTeams} make the playoffs. <a href="#playoffs">Playoff grid →</a></p></div></div>
     <div class="card fdv"><p class="lab" style="margin:0">Find your division</p><h3 style="margin:2px 0 12px">Where would you play?</h3><div class="fdg">${divs}</div><p class="note" style="margin:10px 0 0">Your GHIN index sets your division. Your club's type (private, semi-private, public) sets the track.</p></div>
     <p class="lab" style="margin-top:26px">Get involved</p><div class="wcg">${wcard("#join", "user", "Register to play", "Join your club's team, or tell us your club and we'll find you one.")}${wcard("#join-club", "shield", "Bring CGL to your club", "Host home matches and field a team. We handle the schedule and scoring.")}${wcard("#rulebook", "book", "Read the rulebook", "Format, scoring, weather and GHIN rules, searchable.")}${wcard("#faq", "help", "Help &amp; FAQ", "Plain-English answers, or ask CGL bottom right.")}</div>
     <section class="ctab"><div><h2>Spring 2027 tees off the week of May 3.</h2><p>Get your club's team together now. Registration takes two minutes; your captain handles lineups from there.</p></div><div class="gcta" style="margin:0"><a class="btn" href="#join">Register to play</a><a class="btn o light" href="#contact">Questions? Contact us</a></div></section>
@@ -556,15 +551,48 @@ V.players = () => {
   return ph(divLab(), "Players &amp; partners", "From every submitted scorecard. Tap the ? on any column for what it means.") + `<div class="pg">${segBtns("players", seg, [["players", "Players"], ["partners", "Partner combos"], ["clubs", "Club leaderboard"]])}${body}</div>`;
 };
 V.partners = () => { SEG.players = "partners"; return V.players(); };
+const pStats = (pid) => {
+  const p = pl(pid), t = team(p.teamId), d = div(t.divisionId), S = stats(d.id), s = S.P[pid], log = (S.log[pid] || []).sort((a, b) => a.m.teeTime.localeCompare(b.m.teeTime));
+  const partners = s ? Object.values(s.partners).sort((a, b) => b.gp - a.gp || b.pts - a.pts) : [];
+  return `${s ? `<div class="strip" style="margin-top:0"><div><small>Matches${tip("gp")}</small><b class="d">${s.gp}</b></div><div><small>Record${tip("wlt")}</small><b class="d">${s.w}-${s.l}-${s.t}</b></div><div><small>Points${tip("pts")}</small><b class="d">${fmt(s.pts)}</b></div><div><small>Points %${tip("ptspct")}</small><b class="d">${pct(s.pts, s.max)}</b></div><div><small>To par / 9${tip("topar")}</small><b class="d">${relf((s.toPar / s.holes) * 9)}</b></div><div><small>Birdies${tip("birdies")}</small><b class="d">${s.birdies}</b></div><div><small>Drives used${tip("drives")}</small><b class="d">${s.dTot ? pct(s.dUsed, s.dTot) : "–"}</b></div></div>
+  <div class="g2" style="margin-top:22px"><div class="card"><h3>Partners</h3><div class="scroll"><table><thead><tr><th class="l">Partner</th>${th("GP", "gp")}${th("W-L-T", "wlt")}${th("Pts %", "ptspct")}${th("To par / 9", "topar")}</tr></thead><tbody>${partners.map((q) => `<tr><td class="l">${pll(q.id)}</td><td>${q.gp}</td><td>${q.w}-${q.l}-${q.t}</td><td><b>${pct(q.pts, q.max)}</b></td><td>${relf((q.toPar / q.holes) * 9)}</td></tr>`).join("")}</tbody></table></div></div>
+  <div class="card"><h3>Round log</h3><div class="scroll"><table><thead><tr><th class="l">Week</th><th class="l">With</th><th class="l">Against</th><th>Strokes</th>${th("Pts", "pts")}</tr></thead><tbody>${log.map((x) => `<tr><td class="l"><a href="#pairing-${x.m.id}-${x.n}">Wk ${x.m.week} · M${x.n}</a></td><td class="l">${esc(last(x.mate))}</td><td class="l">${esc(pairName(x.opp))}</td><td>${x.strokes ?? "–"}</td><td class="${x.pts > x.op ? "W" : x.pts < x.op ? "L" : ""}">${fmt(x.pts)}–${fmt(x.op)}</td></tr>`).join("")}</tbody></table></div></div></div>` : `<div class="warn">No rounds yet this season.</div>`}`;
+};
 V.player = (pid) => {
   const p = pl(pid); if (!p) return notFound();
   const t = team(p.teamId), d = div(t.divisionId), c = club(t.clubId), S = stats(d.id), s = S.P[pid], log = (S.log[pid] || []).sort((a, b) => a.m.teeTime.localeCompare(b.m.teeTime));
   const partners = s ? Object.values(s.partners).sort((a, b) => b.gp - a.gp || b.pts - a.pts) : [];
   return `<div class="dhero" style="display:flex;gap:22px;align-items:center;flex-wrap:wrap">${av(pid, "lg")}<div><p class="lab">${esc(divName(d))} · ${esc(c.name)}</p><h1>${esc(p.name)}</h1><p><a href="#team-${t.id}" style="color:#fff;font-weight:700">${esc(t.name)}</a> · GHIN ${p.idx.toFixed(1)} · SLR ${p.slr.toFixed(1)} · ${p.verified ? "GHIN verified" : "GHIN pending league verification"}</p></div></div>
-  <div class="pg">${s ? `<div class="strip" style="margin-top:0"><div><small>Matches${tip("gp")}</small><b class="d">${s.gp}</b></div><div><small>Record${tip("wlt")}</small><b class="d">${s.w}-${s.l}-${s.t}</b></div><div><small>Points${tip("pts")}</small><b class="d">${fmt(s.pts)}</b></div><div><small>Points %${tip("ptspct")}</small><b class="d">${pct(s.pts, s.max)}</b></div><div><small>To par / 9${tip("topar")}</small><b class="d">${relf((s.toPar / s.holes) * 9)}</b></div><div><small>Birdies${tip("birdies")}</small><b class="d">${s.birdies}</b></div><div><small>Drives used${tip("drives")}</small><b class="d">${s.dTot ? pct(s.dUsed, s.dTot) : "–"}</b></div></div>
-  <div class="g2" style="margin-top:22px"><div class="card"><h3>Partners</h3><div class="scroll"><table><thead><tr><th class="l">Partner</th>${th("GP", "gp")}${th("W-L-T", "wlt")}${th("Pts %", "ptspct")}${th("To par / 9", "topar")}</tr></thead><tbody>${partners.map((q) => `<tr><td class="l">${pll(q.id)}</td><td>${q.gp}</td><td>${q.w}-${q.l}-${q.t}</td><td><b>${pct(q.pts, q.max)}</b></td><td>${relf((q.toPar / q.holes) * 9)}</td></tr>`).join("")}</tbody></table></div></div>
-  <div class="card"><h3>Round log</h3><div class="scroll"><table><thead><tr><th class="l">Week</th><th class="l">With</th><th class="l">Against</th><th>Strokes</th>${th("Pts", "pts")}</tr></thead><tbody>${log.map((x) => `<tr><td class="l"><a href="#pairing-${x.m.id}-${x.n}">Wk ${x.m.week} · M${x.n}</a></td><td class="l">${esc(last(x.mate))}</td><td class="l">${esc(pairName(x.opp))}</td><td>${x.strokes ?? "–"}</td><td class="${x.pts > x.op ? "W" : x.pts < x.op ? "L" : ""}">${fmt(x.pts)}–${fmt(x.op)}</td></tr>`).join("")}</tbody></table></div></div></div>` : `<div class="warn">No rounds yet this season.</div>`}</div>`;
+  <div class="pg">${pStats(pid)}</div>`;
 };
+
+// ---------- my profile (player view) ----------
+const meId = () => { const saved = load(LS.me, null); if (saved && pl(saved)) return saved; const t2 = D.players.filter((p) => p.teamId === "team-2"); return (t2.find((p) => p.name !== team("team-2").captain) || D.players[0]).id; };
+V.me = () => {
+  const pid = meId(), p = pl(pid), t = team(p.teamId), d = div(t.divisionId), c = club(t.clubId), co = courseOfClub(c.id);
+  const st = standings(d.id), mine = st.find((x) => x.id === t.id), S = stats(d.id), s = S.P[pid];
+  const ms = D.matches.filter((m) => m.home === t.id || m.away === t.id).sort(by("teeTime"));
+  const next = ms.find((m) => !isDone(m) && !isLive(m) && m.status !== "CANCELLED"), live = ms.find(isLive), rest = ms.filter((m) => !isDone(m) && m !== next);
+  const slot = (m) => { const side = m.home === t.id ? "home" : "away", row = (m.lineup || []).find((r) => (r[side] || []).includes(pid)); return row ? { n: row.n, mate: row[side].find((x) => x !== pid), opp: row[side === "home" ? "away" : "home"] } : null; };
+  const nx = next && slot(next), lv = live && slot(live);
+  const opts = D.teams.map((tt) => `<optgroup label="${esc(tt.name)}">${D.players.filter((x) => x.teamId === tt.id).map((x) => `<option value="${x.id}" ${x.id === pid ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</optgroup>`).join("");
+  const nextCard = next ? `<div class="card mecard"><p class="lab" style="margin:0">Your next match · Week ${next.week}</p><h3 style="margin:4px 0 2px">${next.home === t.id ? "vs" : "@"} ${esc(team(next.home === t.id ? next.away : next.home).name)}</h3>
+    <p class="note" style="margin:0 0 12px">${esc(day(next.teeTime, { weekday: "long", month: "long", day: "numeric" }))} · ${esc(time(next.teeTime))} · ${esc(clubOfCourse(next.courseId).name)} · ${next.home === t.id ? "home" : "away"} · ${d.holes} holes</p>
+    ${nx ? `<div class="mepair"><div><small>Your pairing</small><b>Match ${nx.n}</b></div><div><small>Partner</small><b>${pll(nx.mate)}</b></div><div><small>Against</small><b>${esc(pairName(nx.opp || []))}</b></div></div>` : `<div class="warn" style="margin:0">Pairings aren't posted yet. Your captain, ${esc(t.captain)}, sets them before lineup lock (24 hours before tee time).</div>`}
+    <div class="gcta" style="margin:14px 0 0"><a class="btn" href="#match-${next.id}">Match preview</a><a class="btn o" href="#team-${t.id}">Home course guide</a></div></div>` : `<div class="card mecard"><p class="lab" style="margin:0">Your next match</p><h3 style="margin:4px 0">Regular season complete</h3><p class="note" style="margin:0"><a href="#playoffs">See the playoff grid →</a></p></div>`;
+  const acct = [["Team", `<a href="#team-${t.id}">${esc(t.name)}</a>`], ["Captain", esc(t.captain)], ["Division", esc(divFull(d))], ["Home course", `${esc(c.name)} · par ${co.holes.reduce((a, h) => a + h.par, 0)}`], ["GHIN index", `${fmt(effIdx(p))} ${p.verified ? '<span class="pill g">Verified</span>' : '<span class="pill y">Pending</span>'}`], ["Season dues", '$100 <span class="pill g">Paid</span>']];
+  return `<div class="dhero mehero"><div class="meh">${av(pid, "lg")}<div><p class="lab">My profile · ${esc(divName(d))}</p><h1>${esc(p.name)}</h1><p><a href="#team-${t.id}" style="color:#fff;font-weight:700">${esc(t.name)}</a> · ${esc(c.name)} · #${mine.rank} in the division (${mine.w}-${mine.l}-${mine.t})</p></div></div>
+    <label class="mesw"><span>Demo: viewing as</span><select id="meSel" aria-label="Choose which player to view as">${opts}</select></label></div>
+  <div class="pg">
+    ${live ? `<a class="warn mel" href="#match-${live.id}"><b>● Your team is on the course now.</b> ${lv ? `You're in Match ${lv.n} with ${esc(pname(lv.mate))}.` : ""} Follow it live →</a>` : ""}
+    <div class="g2 meg">${nextCard}
+    <div class="card"><h3>My details</h3><dl class="medl">${acct.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div></div>
+    <h2 style="margin:26px 0 12px">My season</h2>${pStats(pid)}
+    <h2 style="margin:26px 0 12px">Team schedule</h2>${rest.length ? rest.map((m) => `<div class="lday"><div class="lab">Week ${m.week} · ${esc(day(m.teeTime, { weekday: "long", month: "long", day: "numeric" }))} · ${m.home === t.id ? "home" : "away"}${slot(m) ? ` · you're in Match ${slot(m).n}` : ""}</div>${lrow(m)}</div>`).join("") : '<p class="note">No more regular-season matches.</p>'}
+    <p class="note" style="margin-top:14px"><a href="#team-${t.id}">Full team page, roster and results →</a></p>
+  </div>`;
+};
+document.addEventListener("change", (e) => { if (e.target.id === "meSel") { store(LS.me, e.target.value); render(); } });
 
 V.teams = () => {
   const d = dv(), st = standings(d.id);
