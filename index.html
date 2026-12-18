@@ -777,8 +777,8 @@ APP.captainQueue = captainQueue; APP.adminQueue = adminQueue;
 
 // ---------- shell ----------
 // CPL-style shell: yellow demo strip, navy top bar, white left menu.
-const TOP = [['home', 'Home'], ['schedule', 'Scorecards'], ['standings', 'Standings & Playoffs'], ['players', 'Stats & Records'], ['teams', 'Teams'], ['news', 'News'], ['faq', 'Help']];
-const SIDE = [['home', 'Home', 'home'], ['schedule', 'Scorecards', 'cal'], ['standings', 'Standings & Playoffs', 'trophy'], ['players', 'Stats & Records', 'star'], ['teams', 'Teams', 'users'], ['news', 'News', 'news']];
+const TOP = [['home', 'Home'], ['schedule', 'Schedule & Scorecards'], ['standings', 'Standings & Playoffs'], ['players', 'Stats & Records'], ['teams', 'Teams'], ['news', 'News'], ['faq', 'Help']];
+const SIDE = [['home', 'Home', 'home'], ['schedule', 'Schedule & Scorecards', 'cal'], ['standings', 'Standings & Playoffs', 'trophy'], ['players', 'Stats & Records', 'star'], ['teams', 'Teams', 'users'], ['news', 'News', 'news']];
 const XN = [];
 const ALIAS = { 'captain-reports': 'captain', 'captain-roster': 'captain', 'captain-claims': 'captain', 'captain-schedule': 'captain', 'captain-requests': 'captain', playoffs: 'standings', 'pro-bowl': 'standings', 'how-playoffs': 'standings', 'schedule-full': 'schedule', leaders: 'players', legacy: 'players', 'free-agents': 'teams', draft: 'teams', rulebook: 'faq' };
 function activeTop(h) { if (ALIAS[h]) return ALIAS[h]; if (h.startsWith('player-')) return 'players'; if (h.startsWith('team-')) return 'teams'; if (h.startsWith('series-')) return 'schedule'; if (h.startsWith('article-')) return 'news'; return h; }
@@ -868,7 +868,7 @@ function header() {
   <a class="btn hcta" href="${c.href}">${esc(c.label)}</a>`;
 }
 function footer() {
-  return `<div class="foot-in"><div>${lockup(64)}<p>Cross Club Football is a 5v5 flag football league run by Cross Club, the team behind Cross Club Pickleball League. Spring 2027 · Flemington, NJ.</p></div>
+  return `<div class="foot-in"><div>${lockup(64)}<p>Cross Club Football is a 5v5 flag football league in Flemington, NJ. It started out of the Thanksgiving Turkey Bowl. Season 1: Spring 2027.</p></div>
   <div><b>Play</b><a href="#register">Join the league</a><a href="#free-agents">Free agents</a><a href="#schedule">Schedule</a><a href="#rulebook">Rulebook</a></div>
   <div><b>Follow</b><a href="#news">News</a><a href="#standings">Standings &amp; playoffs</a><a href="#leaders">Player stats</a><a href="#legacy">Legacy</a></div>
   <div><b>Help</b><a href="#faq">FAQ</a><a href="#captain">Captain's Portal</a><a href="#admin">Admin</a></div></div><div class="foot-b">© 2026 Cross Club. Demo site with sample data.</div>`;
@@ -876,7 +876,7 @@ function footer() {
 function bbar() {
   const h = activeTop(route()), r = role();
   const portal = r === 'commissioner' ? 'admin' : r === 'captain' ? 'captain' : r === 'player' ? 'team-' + myTeam() : 'register';
-  const items = [['home', 'Home', 'home'], ['schedule', 'Scorecards', 'cal'], ['standings', 'Standings', 'table'], ['players', 'Stats', 'star'], [portal, r === 'fan' ? 'Join' : r === 'player' ? 'My Team' : 'Portal', 'portal']];
+  const items = [['home', 'Home', 'home'], ['schedule', 'Schedule', 'cal'], ['standings', 'Standings', 'table'], ['players', 'Stats', 'star'], [portal, r === 'fan' ? 'Join' : r === 'player' ? 'My Team' : 'Portal', 'portal']];
   return items.map(([k, l, i]) => `<a href="#${k}" class="${h === k || route().startsWith(k + '-') ? 'on' : ''}">${ic(i)}${l}</a>`).join('');
 }
 
@@ -1040,7 +1040,7 @@ PAGES.home = () => {
   <section class="hero"><div class="hero-l"><div class="crumb">${esc(S.season.name)} · ${esc(S.season.location)}</div>
    <h1 class="hh">Cross Club <span>Football</span></h1>
    <p class="lead">5v5 flag football. One opponent each Saturday, 3 games, and every game counts as its own win or loss. First to 7 touchdowns. Captains report every score and touchdown afterward.</p>
-   <div class="row">${mode === 'draft' ? `<a class="btn" href="#register">Register as Player</a>` : `<a class="btn" href="#register">Register a team</a>`}<a class="btn ghost" href="#free-agents">Join as a free agent</a><a class="btn ghost" href="#schedule">Scorecards</a></div></div>
+   <div class="row">${mode === 'draft' ? `<a class="btn" href="#register">Register as Player</a>` : `<a class="btn" href="#register">Register a team</a>`}<a class="btn ghost" href="#free-agents">Join as a free agent</a><a class="btn ghost" href="#schedule">Schedule &amp; scorecards</a></div></div>
    <div class="hero-r">${logoFull(150)}</div>
    <div class="hstrip"><div><b>${days}</b><span>Days to Week ${S.currentWeek}</span></div><div><b>${fmt(wk.date, { month: 'short', day: 'numeric' })}</b><span>${fmt(wk.date, { weekday: 'long' })} · 9:00 AM</span></div><div><b>${S.teams.length}</b><span>Teams</span></div><div><b>3</b><span>Games each Saturday</span></div></div></section>
   ${isCap && (q.due.length || q.confirm.length) ? `<div class="card" style="margin-bottom:18px;border-color:#b8c6e6;background:#F5F8FF"><div class="row between"><div><h3 style="margin:0">${badge(myTeam(), 24)} Captain to-do · ${esc(team(myTeam()).short)}</h3><div class="small muted">${q.confirm.length ? `${q.confirm.length} report waiting for your confirmation. ` : ''}${q.due.length ? `Week ${S.currentWeek} series report due after the game (demo: you can submit it now).` : ''}</div></div><div class="row">${q.confirm.length ? `<a class="btn" href="#report-${q.confirm[0].id}">Confirm pending report</a>` : ''}${q.due.length ? `<a class="btn ${q.confirm.length ? 'ghost' : ''}" href="#report-${q.due[0].id}">Series report due</a>` : ''}</div></div></div>` : ''}
@@ -1320,7 +1320,7 @@ PAGES.legacy = () => {
   const mx = f => T.slice().sort((a, b) => f(b) - f(a))[0];
   const board = (title, f) => `<div class="card"><h3>${title}</h3>${top(f).map((P, i) => `<div class="row" style="padding:6px 0;flex-wrap:nowrap"><b style="width:18px;color:var(--navy)">${i + 1}</b><span style="flex:1">${plink(P.id)}</span><b style="color:var(--navy)">${f(P)}</b></div>`).join('')}<div class="small muted">Includes Spring 2027 to date</div></div>`;
   return `<div class="ptitle"><div><div class="crumb">League</div><h1>Legacy</h1></div><p>Champions, award winners, Pro Bowls and all-time records across every Cross Club Football season.</p></div>
-  <div class="grid g21"><div class="card" style="background:linear-gradient(135deg,#fff 60%,#FFFBE0);border-color:#f2e27a"><div class="row" style="gap:18px;flex-wrap:nowrap">${ic('trophy').replace('<svg', '<svg width="72" height="72" style="flex:none;stroke:var(--navy);fill:var(--yellow);stroke-width:1.2"')}<div><div class="pill y">Season 0 Champion</div><h2 style="font-size:28px;margin:8px 0 4px">Red Team · undefeated 3–0</h2><div class="muted" style="font-weight:600">Thanksgiving Turkey Bowl 2026 · Flemington, NJ</div><p class="small" style="margin-bottom:0">The founding event. Rob, Dominic and Elisha started Cross Club Football out of this game. Game-by-game results: details coming soon. Season 0 MVP: TBD.</p></div></div></div>
+  <div class="grid g21"><div class="card" style="background:linear-gradient(135deg,#fff 60%,#FFFBE0);border-color:#f2e27a"><div class="row" style="gap:18px;flex-wrap:nowrap">${ic('trophy').replace('<svg', '<svg width="72" height="72" style="flex:none;stroke:var(--navy);fill:var(--yellow);stroke-width:1.2"')}<div><div class="pill y">Season 0 Champion</div><h2 style="font-size:28px;margin:8px 0 4px">Red Team · undefeated 3–0</h2><div class="muted" style="font-weight:600">Thanksgiving Turkey Bowl 2026 · Flemington, NJ</div><p class="small" style="margin-bottom:0">Where it all started: Cross Club Football grew out of this game in Flemington. Game-by-game results: details coming soon. Season 0 MVP: TBD.</p></div></div></div>
    <div class="card"><h3>Trophy case</h3><div class="row" style="padding:6px 0"><span class="pill y">Season 0</span><b style="color:var(--navy)">Red Team</b><span class="small muted">Turkey Bowl 2026</span></div><div class="row" style="padding:6px 0"><span class="pill s">Spring 2027</span><b class="muted">TBD</b><span class="small muted">Championship ${fmt(S.weeks[10].date)}</span></div></div></div>
   <div class="card mt"><h3>Season awards</h3><div class="scroll"><table class="tbl"><thead><tr><th>Season</th><th>League MVP</th><th>TD Leader</th><th>INT Leader</th><th>Best Offense</th><th>Best Defense</th><th>Ironman</th><th>Captain of the Year</th></tr></thead><tbody>
    <tr><td><b>Season 0 · Turkey Bowl 2026</b></td><td>TBD</td><td>—</td><td>—</td><td>Red Team</td><td>Red Team</td><td>—</td><td>—</td></tr>
@@ -1399,7 +1399,7 @@ function openSearch() {
 }
 function searchResults(q) {
   q = q.toLowerCase().trim();
-  const pages = [['home', 'Home'], ['news', 'Media & News'], ['schedule', 'Scorecards'], ['standings', 'Standings'], ['teams', 'Teams'], ['leaders', 'Leaderboards & MVP'], ['players', 'Player Cards'], ['free-agents', 'Free Agents'], ['draft', 'Draft Board'], ['pro-bowl', 'Pro Bowl'], ['legacy', 'Legacy'], ['rulebook', 'Field Setup & Rules'], ['faq', 'FAQ & Help'], ['register', 'Join the League']];
+  const pages = [['home', 'Home'], ['news', 'Media & News'], ['schedule', 'Schedule & Scorecards'], ['standings', 'Standings'], ['teams', 'Teams'], ['leaders', 'Leaderboards & MVP'], ['players', 'Player Cards'], ['free-agents', 'Free Agents'], ['draft', 'Draft Board'], ['pro-bowl', 'Pro Bowl'], ['legacy', 'Legacy'], ['rulebook', 'Field Setup & Rules'], ['faq', 'FAQ & Help'], ['register', 'Join the League']];
   const res = [];
   S.teams.forEach(t => { if (!q || t.name.toLowerCase().includes(q)) res.push(`<a href="#team-${t.id}">${badge(t.id, 22)}${esc(t.name)}<span class="small muted" style="margin-left:auto">Team</span></a>`); });
   if (q) S.players.forEach(p => { if (p.name.toLowerCase().includes(q)) { const t = CCF.currentTeam(S, p.id); res.push(`<a href="#player-${p.id}">${t ? badge(t, 22) : ''}${esc(p.name)}<span class="small muted" style="margin-left:auto">${t ? esc(team(t).short) : 'Free agent'}</span></a>`); } });
@@ -1731,7 +1731,7 @@ FORMS.capreq = () => { const v = id => document.getElementById(id).value; S().re
 
 // ================= ADMIN =================
 const ATABS = [['admin', 'Overview'], ['admin-reports', 'Reports & Disputes'], ['admin-subs', 'Sub Pool & Late Joiners'], ['admin-config', 'Config Dials'], ['admin-news', 'News & Power Rankings'], ['admin-draft', 'Draft Board'], ['admin-legacy', 'Legacy & Pro Bowl']];
-function admHead(a) { const t = (ATABS.find(x => x[0] === a) || ATABS[0])[1]; return `<div class="ptitle"><div><div class="crumb">Commissioner Admin · Rob, Dominic &amp; Elisha</div><h1>${esc(a === 'admin' ? 'Admin Portal' : t)}</h1></div></div>`; }
+function admHead(a) { const t = (ATABS.find(x => x[0] === a) || ATABS[0])[1]; return `<div class="ptitle"><div><div class="crumb">Commissioner Admin</div><h1>${esc(a === 'admin' ? 'Admin Portal' : t)}</h1></div></div>`; }
 P.admin = () => {
   const g = gate('commissioner'); if (g) return g;
   const s = S(), q = APP.adminQueue();
@@ -2040,7 +2040,7 @@ P.legacy = () => oldLegacy().replace('<th>Ironman</th>', '').replace('<td>—</t
 
 // ---------- FAQ ----------
 const FAQ = [
- ['start', 'What is Cross Club Football?', 'A rec 5v5 flag football league. Each weekend your team plays one opponent in a 3-game series, every game to 7 touchdowns. Season 1 is Spring 2027 in Flemington, NJ, started by Rob, Dominic and Elisha out of the Thanksgiving Turkey Bowl.'],
+ ['start', 'What is Cross Club Football?', 'A rec 5v5 flag football league. Each weekend your team plays one opponent in a 3-game series, every game to 7 touchdowns. Season 1 is Spring 2027 in Flemington, NJ, started in Flemington out of the Thanksgiving Turkey Bowl.'],
  ['start', 'When and where do we play?', 'Weekend mornings at the league home field in Flemington. A weekly series takes about 75–90 minutes including breaks. Kickoff times and field numbers are on the Schedule page.'],
  ['start', 'How long is the season?', 'An 8-week regular season (commissioners can set 6–10), one Makeup Week for weather, then the playoffs: semifinals and a championship. A Pro Bowl may follow.'],
  ['start', 'What does it cost?', 'Season 1 is free / at-cost. You sign up and sign a digital waiver. No online payment.'],
@@ -2111,7 +2111,7 @@ MVP INDEX TOP 8: ${ix.map(x => `${pl(x.id).name} (${team(x.team).short}) ${Math.
 TEAMS & CAPTAINS: ${s.teams.map(t => `${t.name} (captain ${pl(t.captain).name})`).join('; ')}.`;
 }
 function rules() {
-  return `You are the Cross Club Football league assistant on the league website. Answer questions about the league, its rules, schedule, standings and stats. Be friendly, short (2-5 sentences), and plain. Use ONLY the rulebook, FAQ and league data below. If something isn't covered, or is marked TBD, say so and suggest asking the commissioners (Rob, Dominic and Elisha). Never invent rules, dates, or prices. Plain text only, no markdown headings.
+  return `You are the Cross Club Football league assistant on the league website. Answer questions about the league, its rules, schedule, standings and stats. Be friendly, short (2-5 sentences), and plain. Use ONLY the rulebook, FAQ and league data below. If something isn't covered, or is marked TBD, say so and suggest asking the commissioners. Never invent rules, dates, or prices. Plain text only, no markdown headings.
 
 === LEAGUE DATA ===
 ${leagueContext()}
@@ -2299,7 +2299,7 @@ P['series-'] = id => {
   const s = S(), x = s.series.find(q => q.id === id); if (!x) return '<div class="empty">Series not found.</div>';
   const r = CCF.seriesResult(x.games || []), d = done(x) || x.status === 'forfeit', H = team(x.home), A = team(x.away);
   const can = APP.role() === 'captain' && [x.home, x.away].includes(APP.myTeam()) && (x.status === 'scheduled' || (x.status === 'pending_confirmation' && x.submittedBy !== APP.myTeam()));
-  const head = `<div class="schead"><div class="crumb" style="color:var(--gold);text-transform:uppercase;letter-spacing:1.1px;font-weight:800;font-size:12px"><a href="#schedule" style="color:var(--gold)">Scorecards</a> · Week ${x.week}</div>
+  const head = `<div class="schead"><div class="crumb" style="color:var(--gold);text-transform:uppercase;letter-spacing:1.1px;font-weight:800;font-size:12px"><a href="#schedule" style="color:var(--gold)">Schedule &amp; scorecards</a> · Week ${x.week}</div>
    <div class="vs"><div class="sd"><span class="bdg">${badge(x.home, 64)}</span><div><div class="small muted">Home</div><h2><a href="#team-${x.home}" style="color:var(--navy)"><span class="lnm">${esc(H.name)}</span><span class="snm">${esc(H.short)}</span></a></h2></div></div>
    <div><div class="big">${d ? `${r.hw}<span style="color:var(--mute)">–</span>${r.aw}` : 'VS'}</div><div class="small muted" style="text-align:center;font-weight:700">${d ? `Games won · ${esc(team(x.home).short)} ${r.hw}, ${esc(team(x.away).short)} ${r.aw}` : '3 games · each one counts · first to 7'}</div></div>
    <div class="sd r"><span class="bdg">${badge(x.away, 64)}</span><div><div class="small muted">Away</div><h2><a href="#team-${x.away}" style="color:var(--navy)"><span class="lnm">${esc(A.name)}</span><span class="snm">${esc(A.short)}</span></a></h2></div></div></div>
@@ -2783,7 +2783,7 @@ P.home = () => {
   const st = CCF.standings(s), n = s.config.playoff_teams_count, wk = s.currentWeek, last = Math.max(1, ...s.series.filter(done).map(x => x.week));
   const news = s.news.slice().sort((x, y) => (y.pinned ? 1 : 0) - (x.pinned ? 1 : 0) || y.date - x.date).slice(0, 4);
   return CSS4 + hero + todo + `<div class="hm2">
-   <div class="box4"><h3>This Saturday · Week ${wk}<a href="#schedule">Full schedule →</a></h3>${s.series.filter(x => x.week === wk).map(x => mrow(x, { short: 1 })).join('')}</div>
+   <div class="box4"><h3>This Saturday · Week ${wk}<a href="#schedule">Schedule →</a></h3>${s.series.filter(x => x.week === wk).map(x => mrow(x, { short: 1 })).join('')}</div>
    <div class="box4"><h3>Standings<a href="#standings">All →</a></h3>${st.map(r => `<a class="sn${r.rank === n ? ' cut' : ''}" href="#team-${r.team}" style="text-decoration:none"><span class="rk">${r.rank}</span>${badge(r.team, 22)}<span class="nm">${esc(team(r.team).short)}</span><b>${r.w}-${r.l}</b><span class="d">${sgn(r.diff)}</span></a>`).join('')}<div class="small muted" style="padding:10px 20px 8px">W-L counts every game${tip('w')}. Top ${n} make the playoffs.</div></div>
    <div class="box4"><h3>Week ${last} results<a href="#schedule">All scores →</a></h3>${s.series.filter(x => x.week === last).map(x => mrow(x, { short: 1 })).join('')}</div>
    <div class="box4"><h3>League news<a href="#news">All news →</a></h3>${news.map(nw => `<a class="nw" href="#article-${nw.id}">${APP.cpill ? APP.cpill(nw.category) : ''}<b>${esc(nw.title)}</b><small>${fmt(nw.date)}</small></a>`).join('')}</div>
@@ -2895,7 +2895,7 @@ function printable(x) {
   table{width:100%;border-collapse:collapse}th{text-align:left;font-size:10px;color:#5D6A85;font-weight:700}td{border-bottom:1px solid #E2E7EF;height:16px;padding:1px 4px}td.n{width:42px;color:#5D6A85;font-weight:700}
   .mvp,.sig{margin-top:8px}.line{display:inline-block;min-width:200px;border-bottom:1px solid #0E1A33}.foot{margin-top:12px;color:#5D6A85;font-size:11px}
   @media print{body{margin:10mm}}</style></head><body><header><div><h1>Cross Club Football · Week ${x.week} scorecard</h1><small>${dt} · ${esc(x.kickoff)} · Field ${x.field} · ${esc(v.name)}, ${esc(v.address)}</small></div><b>${esc(team(x.home).short)} vs ${esc(team(x.away).short)}</b></header>
-  <div class="wrap">${side(x.home)}${side(x.away)}</div><div class="foot">3 games, each to 7 TDs, each its own win or loss. Each captain logs their own team's touchdowns and interceptions, then enters it at Scorecards &amp; schedule on the league site.</div>
+  <div class="wrap">${side(x.home)}${side(x.away)}</div><div class="foot">3 games, each to 7 TDs, each its own win or loss. Each captain logs their own team's touchdowns and interceptions, then enters it at Schedule &amp; scorecards on the league site.</div>
   <script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>`;
 }
 let DL = null; try { claude.use('downloads').then(d => { DL = d; }).catch(() => {}); } catch (e) {}
@@ -3605,11 +3605,15 @@ const MR_CSS = `<style>
 .mx .g .tl div{display:flex;gap:6px;padding:2px 0}.mx .g .tl i{font-style:normal;color:var(--mute);min-width:20px}
 .mx .ft{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:12px;font-size:13px;color:#3B4660}
 .mx .ft a.btn{margin-left:auto}
-.mr2 .sb{display:none}
-@media(max-width:760px){.mr2 .mr .tm,.mr2 .mr .res,.mr2 .mr .vs{display:none}.mr2 .sb{display:block;grid-column:1/-1}
-.sb table{width:100%;border-collapse:collapse}.sb td{padding:5px 0;font-size:15px}.sb td.t{display:flex;align-items:center;gap:8px;font-weight:700}.sb td.g{width:30px;text-align:center;color:var(--mute);font-weight:600}.sb td.g.w{color:#0E1A33;font-weight:800}
+.mr2{container-type:inline-size}.mr2 .sb{display:none}
+.sb table{width:100%;border-collapse:collapse}.sb td{padding:5px 0;font-size:15px}.sb td.t{display:flex;align-items:center;gap:8px;font-weight:700;min-width:0}.sb td.g{width:30px;text-align:center;color:var(--mute);font-weight:600}.sb td.g.w{color:#0E1A33;font-weight:800}
 .sb td.f{width:40px;text-align:center}.sb td.f b{display:inline-block;min-width:30px;border-radius:7px;padding:3px 0;background:var(--canvas);font-weight:800}.sb tr.win td.f b{background:var(--navy);color:var(--yellow)}.sb tr.lose td.t{color:#3B4660;font-weight:600}
-.sb th{font-size:10px;color:var(--mute);font-weight:700;text-align:center;padding:0 0 2px}.sb th:first-child{text-align:left}}
+.sb th{font-size:10px;color:var(--mute);font-weight:700;text-align:center;padding:0 0 2px}.sb th:first-child{text-align:left}
+.mr2 .hl{font-size:11.5px;font-weight:700;color:var(--blue);white-space:nowrap}.mr2.open .hl{color:var(--mute)}
+@container (max-width: 860px){
+.mr2 .mr{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"when go" "sb sb"!important;gap:8px!important;padding:14px!important}
+.mr2 .mr .when{grid-area:when;border:0!important;padding:0!important;display:flex;gap:8px;align-items:baseline}.mr2 .mr .when small{display:inline!important}
+.mr2 .mr .go{grid-area:go}.mr2 .mr .tm,.mr2 .mr .res,.mr2 .mr .vs,.mr2 .mr .wh{display:none!important}.mr2 .sb{display:block;grid-area:sb}}
 @media(max-width:900px){.mx .gg{grid-template-columns:1fr}.mx{padding:12px}}
 </style>`;
 APP.MR_CSS = MR_CSS;
@@ -3618,9 +3622,8 @@ APP.mrow = (x, o) => {
   const opt = o || {}, s = S(), d = done(x), dt = s.weeks[x.week - 1] ? s.weeks[x.week - 1].date : null, t = APP.myTeam(), cap = APP.role() === 'captain' && [x.home, x.away].includes(t), open = ui.mexp === x.id;
   let hw = 0, aw = 0; if (d) x.games.forEach(g => { if (g.h > g.a) hw++; else aw++; });
   const side = (tm, cls, w, l) => `<div class="tm ${cls}${d && w > l ? ' win' : d ? ' lose' : ''}">${badge(tm, 26)}<span><b>${esc(opt.full ? team(tm).name : team(tm).short)}</b>${d && w > l ? '<i class="wt">W</i>' : ''}</span></div>`;
-  const mid = d ? `<div class="res"><div class="big"><b class="${hw > aw ? 'w' : ''}">${hw}</b><span>–</span><b class="${aw > hw ? 'w' : ''}">${aw}</b></div><div class="gl">${x.games.map((g, i) => `<b title="Game ${i + 1}">${g.h}-${g.a}</b>`).join('')}</div>${x.status === 'pending_confirmation' ? '<span class="pend">Waiting to confirm</span>' : ''}</div>` : `<div class="vs">vs</div>`;
-  let go = d ? 'Highlights' : 'Preview', gocls = 'go';
-  let btn = `<a class="${gocls}" href="#series-${x.id}" ${d ? `data-a="mexp" data-k="${x.id}"` : ''}>${go} <span class="chev">›</span></a>`;
+  const mid = d ? `<div class="res"><div class="big"><b class="${hw > aw ? 'w' : ''}">${hw}</b><span>–</span><b class="${aw > hw ? 'w' : ''}">${aw}</b></div><div class="gl">${x.games.map((g, i) => `<b title="Game ${i + 1}">${g.h}-${g.a}</b>`).join('')}</div>${x.status === 'pending_confirmation' ? '<span class="pend">Waiting to confirm</span>' : ''}<span class="hl">${open ? 'Hide highlights ▴' : 'Highlights ▾'}</span></div>` : `<div class="vs">vs</div>`;
+  let btn = `<a class="go" href="#series-${x.id}">${d ? 'Scorecard' : 'Preview'} →</a>`;
   if (cap && x.status === 'scheduled') btn = `<a class="go" href="#report-${x.id}" style="background:var(--yellow);border-color:var(--yellow)">Enter scorecard →</a>`;
   else if (cap && x.status === 'pending_confirmation' && x.submittedBy !== t) btn = `<a class="go" href="#report-${x.id}" style="background:var(--yellow);border-color:var(--yellow)">Confirm →</a>`;
   const row = `<div class="mr" ${d ? `data-a="mexp" data-k="${x.id}" role="button" tabindex="0" aria-expanded="${open}"` : ''}><div class="when">${dt ? fmt(dt, { month: 'short', day: 'numeric' }) : ''}<small>${esc(x.kickoff || '')}</small></div>${side(x.home, 'h', hw, aw)}${mid}${side(x.away, 'a', aw, hw)}${sb(x, d, hw, aw)}<div class="wh">Field ${x.field}<small style="display:block;font-size:12px">${esc(APP.venue ? APP.venue().name : '')}</small></div>${btn}</div>`;
@@ -3628,7 +3631,7 @@ APP.mrow = (x, o) => {
 };
 function sb(x, d, hw, aw) {
   const ln = (tm, w, l, k) => `<tr class="${d ? (w > l ? 'win' : 'lose') : ''}"><td class="t">${badge(tm, 22)}${esc(team(tm).short)}${d && w > l ? '<i class="wt" style="display:inline-block;background:var(--yellow);color:var(--navy);font-size:10px;font-weight:800;border-radius:4px;padding:1px 5px;font-style:normal">W</i>' : ''}</td>${d ? x.games.map(g => `<td class="g${(k === 'h' ? g.h > g.a : g.a > g.h) ? ' w' : ''}">${k === 'h' ? g.h : g.a}</td>`).join('') + `<td class="f"><b>${w}</b></td>` : ''}</tr>`;
-  return `<div class="sb"><table>${d ? '<tr><th></th><th>G1</th><th>G2</th><th>G3</th><th>W</th></tr>' : ''}${ln(x.home, hw, aw, 'h')}${ln(x.away, aw, hw, 'a')}</table>${x.status === 'pending_confirmation' ? '<span class="small" style="color:#7E5E00;font-weight:700">Waiting to confirm</span>' : ''}</div>`;
+  return `<div class="sb"><table>${d ? '<tr><th></th><th>G1</th><th>G2</th><th>G3</th><th>W</th></tr>' : ''}${ln(x.home, hw, aw, 'h')}${ln(x.away, aw, hw, 'a')}</table>${x.status === 'pending_confirmation' ? '<span class="small" style="color:#7E5E00;font-weight:700">Waiting to confirm</span> ' : ''}${d ? `<span class="hl">${ui.mexp === x.id ? 'Hide highlights ▴' : 'Tap for highlights ▾'}</span>` : ''}</div>`;
 }
 function panel(x) {
   const s = S();
@@ -3767,18 +3770,19 @@ const SC_CSS = `<style>
 .vstrip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 16px}
 .vstrip .pin{font-size:18px}.vstrip b{color:#0E1A33}.vstrip .ad{color:var(--mute);font-size:14px}.vstrip .sp{flex:1}
 .vstrip a,.vstrip button{font-weight:700;font-size:13.5px}.vstrip button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;color:#0E1A33}
-.vmore{margin:-8px 0 16px}
+.vmore{margin:0 0 16px}.vbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-size:14px;color:#0E1A33;cursor:pointer;white-space:nowrap}.vbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .svbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.svbar .seg{display:inline-flex;background:#EEF1F6;border-radius:12px;padding:4px;gap:2px}
 .svbar .seg button{border:0;background:none;border-radius:9px;padding:8px 14px;font:inherit;font-weight:700;color:#3B4660;cursor:pointer}.svbar .seg button.on{background:#fff;color:#0E1A33;box-shadow:0 1px 4px rgba(0,26,82,.15)}
 .svbar .sp{flex:1}.svbar select{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-weight:700;background:#fff}
 .wkh{display:flex;align-items:baseline;gap:10px;margin:20px 0 10px}.wkh h3{margin:0}.wkh span{color:var(--mute);font-size:14px;font-weight:600}
-@media(max-width:640px){.vstrip .ad{flex-basis:100%;order:3}.svbar .seg{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.svbar .seg button{padding:8px 4px;font-size:13.5px}.svbar .tools{display:none}}
+@media(max-width:640px){.svbar .seg{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.svbar .seg button{padding:8px 4px;font-size:13.5px}.svbar .tools{display:none}}
 </style>`;
 P.schedule = () => {
   const s = S(), v = APP.venue(), vw = ['week', 'all', 'team'].includes(ui.svw2) ? ui.svw2 : 'week';
   const regs = s.weeks.filter(w => w.type === 'regular'), played = s.series.filter(done).map(x => x.week);
-  const strip = `<div class="vstrip"><span class="pin">📍</span><b>${esc(v.name)}</b><span class="ad">${esc(v.address)}</span><span class="sp"></span><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.address)}" target="_blank" rel="noopener">Directions ↗</a><button data-a="vtog" aria-expanded="${!!ui.vopen}">${ui.vopen ? 'Hide fields' : 'Field map & parking'}</button></div>${ui.vopen ? `<div class="vmore">${APP.venueCard()}</div>` : ''}`;
-  const bar = `<div class="svbar"><div class="seg" role="tablist">${[['week', 'By week'], ['all', 'Full season'], ['team', 'By team']].map(([k, l]) => `<button role="tab" aria-selected="${vw === k}" class="${vw === k ? 'on' : ''}" data-a="svw2" data-k="${k}">${l}</button>`).join('')}</div>${vw === 'team' ? `<select data-c="stm2" aria-label="Team">${s.teams.map(t => `<option value="${t.id}"${(ui.stm || s.teams[0].id) === t.id ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}</select>` : ''}<span class="sp"></span><span class="tools row" style="gap:6px"><button class="btn ghost sm" data-a="schcsv">Copy as CSV</button><button class="btn ghost sm" data-a="schprint">🖨 Print schedule</button></span></div>`;
+  const vbtn = `<button class="vbtn${ui.vopen ? ' on' : ''}" data-a="vtog" aria-expanded="${!!ui.vopen}">📍 Where we play ${ui.vopen ? '▴' : '▾'}</button>`;
+  const strip = ui.vopen ? `<div class="vmore">${APP.venueCard()}</div>` : '';
+  const bar = `<div class="svbar"><div class="seg" role="tablist">${[['week', 'By week'], ['all', 'Full season'], ['team', 'By team']].map(([k, l]) => `<button role="tab" aria-selected="${vw === k}" class="${vw === k ? 'on' : ''}" data-a="svw2" data-k="${k}">${l}</button>`).join('')}</div>${vw === 'team' ? `<select data-c="stm2" aria-label="Team">${s.teams.map(t => `<option value="${t.id}"${(ui.stm || s.teams[0].id) === t.id ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}</select>` : ''}<span class="sp"></span>${vbtn}<span class="tools row" style="gap:6px"><button class="btn ghost sm" data-a="schcsv">Copy as CSV</button><button class="btn ghost sm" data-a="schprint">🖨 Print schedule</button></span></div>`;
   let body = '';
   if (vw === 'week') {
     const wk = ui.swk || Math.max(1, ...played), list = s.series.filter(x => x.week === wk);
@@ -3790,7 +3794,7 @@ P.schedule = () => {
     const tid = ui.stm || s.teams[0].id;
     body = `<div class="box4">${s.series.filter(x => x.type === 'regular' && (x.home === tid || x.away === tid)).sort((a, b) => a.week - b.week).map(x => APP.mrow(x)).join('')}</div>`;
   }
-  return APP.CSS4() + SC_CSS + `<div class="hd4"><div class="crumb">${esc(s.season.name)}</div><h1>Scorecards &amp; schedule</h1><p>Week ${s.currentWeek} is next. Tap any game for the highlights.</p><div style="height:22px"></div></div>` + strip + bar + body +
+  return APP.CSS4() + SC_CSS + `<div class="hd4"><div class="crumb">${esc(s.season.name)}</div><h1>Schedule &amp; scorecards</h1><p>Week ${s.currentWeek} is next. Tap a game for highlights, or Scorecard for the full card.</p><div style="height:22px"></div></div>` + bar + strip + body +
     `<p class="small muted" style="margin-top:16px">How scores get in: after the 3 games one captain enters the scorecard and the other confirms it. <a href="#faq">Learn more</a></p>`;
 };
 P['schedule-full'] = () => { ui.svw2 = 'all'; return P.schedule(); };
