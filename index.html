@@ -3610,11 +3610,11 @@ const nm = id => id ? esc((pl(id) || {}).name || '') : '';
 const MR_CSS = `<style>
 .mr2{border-top:1px solid var(--line)}.mr2:first-child{border-top:0}
 .mr2 .mr{border-top:0;cursor:pointer}.mr2 .mr:hover{background:#FAFBFD}
-.mr2 .res{display:flex;flex-direction:column;align-items:center;gap:5px}
-.mr2 .res .big{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border-radius:10px;padding:5px 12px;font-weight:800;font-size:20px;line-height:1}
-.mr2 .res .big span{color:#8FA0C4;font-size:15px}.mr2 .res .big .w{color:var(--yellow)}
-.mr2 .res .gl{display:flex;gap:4px}.mr2 .res .gl b{font-size:11.5px;font-weight:700;color:#3B4660;background:var(--canvas);border-radius:6px;padding:2px 6px;white-space:nowrap}
-.mr2 .res .pend{font-size:10.5px;font-weight:700;color:#7E5E00;background:#FFF6C2;border-radius:999px;padding:2px 8px}
+.mr2 .mres{display:flex;flex-direction:column;align-items:center;gap:5px}
+.mr2 .mres .big{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border-radius:10px;padding:5px 12px;font-weight:800;font-size:20px;line-height:1}
+.mr2 .mres .big span{color:#8FA0C4;font-size:15px}.mr2 .mres .big .w{color:var(--yellow)}
+.mr2 .mres .gl{display:flex;gap:4px}.mr2 .mres .gl b{font-size:11.5px;font-weight:700;color:#3B4660;background:var(--canvas);border-radius:6px;padding:2px 6px;white-space:nowrap}
+.mr2 .mres .pend{font-size:10.5px;font-weight:700;color:#7E5E00;background:#FFF6C2;border-radius:999px;padding:2px 8px}
 .mr2 .tm.win span>b{font-weight:800}.mr2 .tm .wt{display:inline-block;background:var(--yellow);color:var(--navy);font-size:10px;font-weight:800;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}
 .mr2 .chev{display:inline-block;transition:transform .15s;margin-left:4px}.mr2.open .chev{transform:rotate(90deg)}
 .mx{background:#F7F9FC;border-top:1px dashed var(--line);padding:14px 18px 16px}
@@ -3625,15 +3625,15 @@ const MR_CSS = `<style>
 .mx .g .tl div{display:flex;gap:6px;padding:2px 0}.mx .g .tl i{font-style:normal;color:var(--mute);min-width:20px}
 .mx .ft{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:12px;font-size:13px;color:#3B4660}
 .mx .ft a.btn{margin-left:auto}
-.mr2{container-type:inline-size}.mr2 .res{height:auto!important;min-height:0}.mr2 .go2{justify-self:end;display:flex;flex-direction:column;align-items:flex-end;gap:5px}.mr2 .go2 .go{justify-self:auto}.mr2 .sb{display:none}
+.mr2{container-type:inline-size}.mr2 .mres{height:auto!important;min-height:0;flex-direction:row!important;align-items:center;gap:8px!important}.mr2 .mres .pend{display:none}.mr2 .wh small{display:none}.mr2 .wh{white-space:nowrap}.mr2 .mr{grid-template-columns:92px minmax(0,1fr) 236px minmax(0,1fr) 64px minmax(128px,max-content);align-items:center;min-height:0;height:auto}.mr2 .mres{justify-content:center}.mr2 .mres .gl{flex-direction:row;gap:4px!important;flex-wrap:nowrap}.mr2 .mres .gl b{font-size:11.5px;padding:3px 6px}.mr2 .go2{justify-self:end;display:flex;flex-direction:column;align-items:flex-end;gap:5px}.mr2 .go2 .go{justify-self:auto}.mr2 .sb{display:none}
 .sb table{width:100%;border-collapse:collapse}.sb td{padding:5px 0;font-size:15px}.sb td.t{display:flex;align-items:center;gap:8px;font-weight:700;min-width:0}.sb td.g{width:30px;text-align:center;color:var(--mute);font-weight:600}.sb td.g.w{color:#0E1A33;font-weight:800}
 .sb td.f{width:40px;text-align:center}.sb td.f b{display:inline-block;min-width:30px;border-radius:7px;padding:3px 0;background:var(--canvas);font-weight:800}.sb tr.win td.f b{background:var(--navy);color:var(--yellow)}.sb tr.lose td.t{color:#3B4660;font-weight:600}
 .sb th{font-size:10px;color:var(--mute);font-weight:700;text-align:center;padding:0 0 2px}.sb th:first-child{text-align:left}
 .mr2 .hl{font-size:11.5px;font-weight:700;color:var(--blue);white-space:nowrap}.mr2.open .hl{color:var(--mute)}
-@container (max-width: 860px){
+@container (max-width: 1000px){
 .mr2 .mr{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"when go" "sb sb"!important;gap:8px!important;padding:14px!important}
 .mr2 .mr .when{grid-area:when;border:0!important;padding:0!important;display:flex;gap:8px;align-items:baseline}.mr2 .mr .when small{display:inline!important}
-.mr2 .mr .go2{grid-area:go}.mr2 .go2 .hl{display:none}.mr2 .mr .tm,.mr2 .mr .res,.mr2 .mr .vs,.mr2 .mr .wh{display:none!important}.mr2 .sb{display:block;grid-area:sb}}
+.mr2 .mr .go2{grid-area:go}.mr2 .go2 .hl{display:none}.mr2 .mr .tm,.mr2 .mr .mres,.mr2 .mr .vs,.mr2 .mr .wh{display:none!important}.mr2 .sb{display:block;grid-area:sb}}
 @media(max-width:900px){.mx .gg{grid-template-columns:1fr}.mx{padding:12px}}
 </style>`;
 APP.MR_CSS = MR_CSS;
@@ -3642,7 +3642,7 @@ APP.mrow = (x, o) => {
   const opt = o || {}, s = S(), d = done(x), dt = s.weeks[x.week - 1] ? s.weeks[x.week - 1].date : null, t = APP.myTeam(), cap = APP.role() === 'captain' && [x.home, x.away].includes(t), open = ui.mexp === x.id;
   let hw = 0, aw = 0; if (d) x.games.forEach(g => { if (g.h > g.a) hw++; else aw++; });
   const side = (tm, cls, w, l) => `<div class="tm ${cls}${d && w > l ? ' win' : d ? ' lose' : ''}">${badge(tm, 26)}<span><b>${esc(opt.full ? team(tm).name : team(tm).short)}</b>${d && w > l ? '<i class="wt">W</i>' : ''}</span></div>`;
-  const mid = d ? `<div class="res"><div class="big"><b class="${hw > aw ? 'w' : ''}">${hw}</b><span>–</span><b class="${aw > hw ? 'w' : ''}">${aw}</b></div><div class="gl">${x.games.map((g, i) => `<b title="Game ${i + 1}">${g.h}-${g.a}</b>`).join('')}</div>${x.status === 'pending_confirmation' ? '<span class="pend">Waiting to confirm</span>' : ''}</div>` : `<div class="vs">vs</div>`;
+  const mid = d ? `<div class="mres"><div class="big"><b class="${hw > aw ? 'w' : ''}">${hw}</b><span>–</span><b class="${aw > hw ? 'w' : ''}">${aw}</b></div><div class="gl">${x.games.map((g, i) => `<b title="Game ${i + 1}">${g.h}-${g.a}</b>`).join('')}</div>${x.status === 'pending_confirmation' ? '<span class="pend">Waiting to confirm</span>' : ''}</div>` : `<div class="vs">vs</div>`;
   let btn = `<a class="go" href="#series-${x.id}">${d ? 'Scorecard' : 'Preview'} →</a>`;
   const hlb = d ? `<span class="hl">${open ? 'Hide highlights ▴' : 'Highlights ▾'}</span>` : '';
   if (cap && x.status === 'scheduled') btn = `<a class="go" href="#report-${x.id}" style="background:var(--yellow);border-color:var(--yellow)">Enter scorecard →</a>`;
