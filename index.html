@@ -1363,12 +1363,13 @@ PAGES.rulebook = () => {
   const k = Math.min(ui.rb, secs.length - 1);
   const label = s => s.split('\n')[0].replace(/^## /, '').replace(/ \(.*$/, '');
   return `<style>.rb p{margin:8px 0}.rb li{margin:4px 0}.pre{background:var(--canvas);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;font-size:12.5px;line-height:1.35}.rbnav{display:flex;flex-direction:column;gap:2px}.rbnav button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;font-weight:600;font-size:13.5px;cursor:pointer;color:#334155}.rbnav button.on{background:var(--tint);color:var(--navy);box-shadow:inset 3px 0 0 var(--blue)}
-  @media(max-width:900px){.rbwrap{grid-template-columns:minmax(0,1fr)!important}.rbnav{flex-direction:row;overflow-x:auto}.rbnav button{white-space:nowrap}}</style>
+  .rbpick{display:none}.rbpn{display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}.rbpn .btn{max-width:48%;white-space:normal;text-align:left;line-height:1.3}
+  @media(max-width:900px){.rbwrap{grid-template-columns:minmax(0,1fr)!important;gap:0!important}.rbnav{display:none!important}.rbpick{display:flex;flex-direction:column;gap:6px;margin:0 0 14px;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.rbpick select{height:48px;border:1.5px solid var(--navy);border-radius:12px;padding:0 12px;font:inherit;font-size:16px;font-weight:700;text-transform:none;letter-spacing:0;color:#0E1A33;background:#fff;width:100%}.rb h2,.rb h3{overflow-wrap:anywhere}}</style>
   <div class="ptitle"><div><div class="crumb">League</div><h1>Rulebook &amp; Field Setup</h1></div><p>Universal league rules, v1.5 (v1.4 locked rules + 2 open TBD rules). 5v5 flag · 3-game weekly series · games to 7 TDs.</p></div>
   <div class="grid g21"><div class="card"><div class="row between" style="margin-bottom:10px"><h3 style="margin:0">Field setup</h3><div class="chips" style="margin:0"><button class="chip${ui.field === 'standard' ? ' on' : ''}" data-a="field" data-k="standard">Standard</button><button class="chip${ui.field === 'compact' ? ' on' : ''}" data-a="field" data-k="compact">Compact</button></div></div>
    ${fieldSVG(ui.field)}${ui.field === 'compact' ? '<div class="note small mt">Compact is an alternate for tight venues only. Standard is the default and locked.</div>' : ''}</div>${splitsPanel()}</div>
   <div class="mt">${setupChecklist()}</div>
-  <div class="card mt rb"><div class="rbwrap" style="display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px"><div class="rbnav">${secs.map((s, i) => `<button class="${i === k ? 'on' : ''}" data-a="rb" data-k="${i}">${esc(label(s))}</button>`).join('')}</div><div>${md(secs[k])}</div></div></div>
+  <div class="card mt rb"><div class="rbwrap" style="display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px"><div class="rbnav">${secs.map((s, i) => `<button class="${i === k ? 'on' : ''}" data-a="rb" data-k="${i}">${esc(label(s))}</button>`).join('')}</div><div style="min-width:0"><label class="rbpick"><span>Section</span><select data-c="rbsel" aria-label="Rulebook section">${secs.map((s, i) => `<option value="${i}"${i === k ? ' selected' : ''}>${esc(label(s))}</option>`).join('')}</select></label>${md(secs[k])}<div class="rbpn">${k > 0 ? `<button class="btn ghost sm" data-a="rb" data-k="${k - 1}">← ${esc(label(secs[k - 1]))}</button>` : '<span></span>'}${k < secs.length - 1 ? `<button class="btn ghost sm" data-a="rb" data-k="${k + 1}">${esc(label(secs[k + 1]))} →</button>` : ''}</div></div></div></div>
   <div class="card mt rb">${md(summary)}</div>`;
 };
 
@@ -2866,8 +2867,8 @@ function venueCard(field) {
   return `<div class="box4 vcard"><div class="vc-l"><div class="vc-k">Where we play${v.sample ? ' <span class="pill s">Sample address</span>' : ''}</div><h3>${esc(v.name)}</h3><a class="vc-a" href="${maps(v)}" target="_blank" rel="noopener">📍 ${esc(v.address)} · Open in Maps ↗</a><p>${esc(v.parking)}</p></div>
    <div class="vc-r">${Object.entries(v.fields).filter(([k]) => !field || +k === +field).map(([k, d]) => `<div class="vc-f"><b>Field ${k}</b><span>${esc(d)}</span></div>`).join('')}<div class="vc-n">${esc(v.notes)}</div></div></div>`;
 }
-APP.venueCard = venueCard;
-const V_CSS = `<style>.vcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:22px;padding:20px 22px;margin-bottom:18px}.vc-k{font-size:12px;font-weight:800;color:var(--gold);letter-spacing:.12em;text-transform:uppercase;display:flex;gap:8px;align-items:center}.vcard h3{margin:6px 0 4px;font-size:19px}.vc-a{font-weight:700}.vcard p{margin:10px 0 0;color:#3B4660;font-size:14px}
+APP.venueCard = f => V_CSS + venueCard(f);
+APP.V_CSS_ = 1; const V_CSS = `<style>.vcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:22px;padding:20px 22px;margin-bottom:18px}.vc-k{font-size:12px;font-weight:800;color:var(--gold);letter-spacing:.12em;text-transform:uppercase;display:flex;gap:8px;align-items:center}.vcard h3{margin:6px 0 4px;font-size:19px}.vc-a{font-weight:700}.vcard p{margin:10px 0 0;color:#3B4660;font-size:14px}
 .vc-r{display:grid;gap:10px;align-content:start}.vc-f{background:var(--canvas);border-radius:12px;padding:12px 14px;font-size:14px;color:#3B4660}.vc-f b{display:block;color:#0E1A33;margin-bottom:2px}.vc-n{font-size:13px;color:var(--mute)}
 @media(max-width:800px){.vcard{grid-template-columns:minmax(0,1fr)}}</style>`;
 // schedule pages get the venue card
@@ -2970,7 +2971,7 @@ P['series-'] = id => {
   const i = o.indexOf('<div class="kpis') >= 0 ? o.indexOf('<div class="kpis') : o.indexOf('<div class="kstrip');
   o = i > 0 ? o.slice(0, i) + bar + o.slice(i) : bar + o;
   o = o.replace(`· Field ${x.field}</span>`, `· Field ${x.field} · ${esc(venue().name)}</span>`);
-  return o + V_CSS + `<h3 style="margin:22px 0 10px">Getting there</h3>` + venueCard(x.field);
+  return o + `<div class="vstrip" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:22px 0 0"><span style="font-size:18px">📍</span><b>${esc(venue().name)} · Field ${x.field}</b><span class="muted small">${esc(venue().address)}</span><span style="flex:1"></span><a style="font-weight:700" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue().address)}" target="_blank" rel="noopener">Directions ↗</a></div>`;
 };
 
 // schedule rows: captain's own scheduled game says "Enter scorecard"; field shows the venue
@@ -3747,6 +3748,56 @@ body{font-family:Montserrat,"Helvetica Neue",Arial,sans-serif;color:#0E1A33;marg
 <div class="bot"><div><small>${esc(H.short)} MVP nod · best player on ${esc(A.short)}</small><span></span></div><div><small>${esc(A.short)} MVP nod · best player on ${esc(H.short)}</small><span></span></div><div><small>${esc(H.short)} captain</small><span></span></div><div><small>${esc(A.short)} captain</small><span></span></div></div>
 <script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>`;
 };
+}
+
+// ---------- Rulebook: phone section picker + jump to top of section ----------
+{
+const ACT = APP.ACT, ui = APP.ui;
+const top = () => requestAnimationFrame(() => { const c = document.querySelector('.rb'); if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ block: 'start' }); });
+ACT.rb = el => { ui.rb = +el.dataset.k; APP.render(); top(); };
+const prev = APP.onChange;
+APP.onChange = e => { if (e.target && e.target.dataset && e.target.dataset.c === 'rbsel') { ui.rb = +e.target.value; APP.render(); top(); return; } return prev && prev(e); };
+}
+
+// ---------- Scorecards & schedule: one page, compact venue strip ----------
+{
+const { esc, team, fmt, badge } = APP, P = APP.PAGES, ACT = APP.ACT, S = () => APP.S, ui = APP.ui;
+const done = x => ['confirmed', 'pending_confirmation', 'disputed'].includes(x.status) && x.games && x.games.length;
+const SC_CSS = `<style>
+.vstrip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 16px}
+.vstrip .pin{font-size:18px}.vstrip b{color:#0E1A33}.vstrip .ad{color:var(--mute);font-size:14px}.vstrip .sp{flex:1}
+.vstrip a,.vstrip button{font-weight:700;font-size:13.5px}.vstrip button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;color:#0E1A33}
+.vmore{margin:-8px 0 16px}
+.svbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.svbar .seg{display:inline-flex;background:#EEF1F6;border-radius:12px;padding:4px;gap:2px}
+.svbar .seg button{border:0;background:none;border-radius:9px;padding:8px 14px;font:inherit;font-weight:700;color:#3B4660;cursor:pointer}.svbar .seg button.on{background:#fff;color:#0E1A33;box-shadow:0 1px 4px rgba(0,26,82,.15)}
+.svbar .sp{flex:1}.svbar select{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-weight:700;background:#fff}
+.wkh{display:flex;align-items:baseline;gap:10px;margin:20px 0 10px}.wkh h3{margin:0}.wkh span{color:var(--mute);font-size:14px;font-weight:600}
+@media(max-width:640px){.vstrip .ad{flex-basis:100%;order:3}.svbar .seg{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.svbar .seg button{padding:8px 4px;font-size:13.5px}.svbar .tools{display:none}}
+</style>`;
+P.schedule = () => {
+  const s = S(), v = APP.venue(), vw = ['week', 'all', 'team'].includes(ui.svw2) ? ui.svw2 : 'week';
+  const regs = s.weeks.filter(w => w.type === 'regular'), played = s.series.filter(done).map(x => x.week);
+  const strip = `<div class="vstrip"><span class="pin">📍</span><b>${esc(v.name)}</b><span class="ad">${esc(v.address)}</span><span class="sp"></span><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.address)}" target="_blank" rel="noopener">Directions ↗</a><button data-a="vtog" aria-expanded="${!!ui.vopen}">${ui.vopen ? 'Hide fields' : 'Field map & parking'}</button></div>${ui.vopen ? `<div class="vmore">${APP.venueCard()}</div>` : ''}`;
+  const bar = `<div class="svbar"><div class="seg" role="tablist">${[['week', 'By week'], ['all', 'Full season'], ['team', 'By team']].map(([k, l]) => `<button role="tab" aria-selected="${vw === k}" class="${vw === k ? 'on' : ''}" data-a="svw2" data-k="${k}">${l}</button>`).join('')}</div>${vw === 'team' ? `<select data-c="stm2" aria-label="Team">${s.teams.map(t => `<option value="${t.id}"${(ui.stm || s.teams[0].id) === t.id ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}</select>` : ''}<span class="sp"></span><span class="tools row" style="gap:6px"><button class="btn ghost sm" data-a="schcsv">Copy as CSV</button><button class="btn ghost sm" data-a="schprint">🖨 Print schedule</button></span></div>`;
+  let body = '';
+  if (vw === 'week') {
+    const wk = ui.swk || Math.max(1, ...played), list = s.series.filter(x => x.week === wk);
+    body = `<div class="chips4">${regs.map(w => `<button class="${w.n === wk ? 'on' : ''}${w.n === s.currentWeek ? ' now' : ''}" data-a="swk" data-k="${w.n}">Wk ${w.n}</button>`).join('')}<a href="#playoffs">Playoffs</a></div><div class="wkh"><h3>Week ${wk}</h3><span>${fmt(s.weeks[wk - 1].date, { weekday: 'long', month: 'long', day: 'numeric' })}</span></div><div class="box4">${list.map(x => APP.mrow(x)).join('')}</div>`;
+  } else if (vw === 'all') {
+    body = regs.map(w => `<div class="wkh"><h3>Week ${w.n}</h3><span>${fmt(w.date, { weekday: 'short', month: 'short', day: 'numeric' })}${w.n === s.currentWeek ? ' · next up' : ''}</span></div><div class="box4">${s.series.filter(x => x.type === 'regular' && x.week === w.n).map(x => APP.mrow(x)).join('')}</div>`).join('') +
+      `<div class="wkh"><h3>Makeup week &amp; playoffs</h3></div><div class="box4" style="padding:14px 18px">Makeup ${fmt(s.weeks[8].date)} · Semifinals ${fmt(s.weeks[9].date)} · Championship ${fmt(s.weeks[10].date)} · <a href="#playoffs">Bracket →</a></div>`;
+  } else {
+    const tid = ui.stm || s.teams[0].id;
+    body = `<div class="box4">${s.series.filter(x => x.type === 'regular' && (x.home === tid || x.away === tid)).sort((a, b) => a.week - b.week).map(x => APP.mrow(x)).join('')}</div>`;
+  }
+  return APP.CSS4() + SC_CSS + `<div class="hd4"><div class="crumb">${esc(s.season.name)}</div><h1>Scorecards &amp; schedule</h1><p>Week ${s.currentWeek} is next. Tap any game for the highlights.</p><div style="height:22px"></div></div>` + strip + bar + body +
+    `<p class="small muted" style="margin-top:16px">How scores get in: after the 3 games one captain enters the scorecard and the other confirms it. <a href="#faq">Learn more</a></p>`;
+};
+P['schedule-full'] = () => { ui.svw2 = 'all'; return P.schedule(); };
+ACT.svw2 = el => { ui.svw2 = el.dataset.k; APP.render(); };
+ACT.vtog = () => { ui.vopen = !ui.vopen; APP.render(); };
+const prev = APP.onChange;
+APP.onChange = e => { if (e.target && e.target.dataset && e.target.dataset.c === 'stm2') { ui.stm = e.target.value; APP.render(); return; } return prev && prev(e); };
 }
 
 APP.boot();</script>
