@@ -73,6 +73,17 @@ tr[data-href]{cursor:pointer}tr[data-href]:hover td{background:#F4F7FD}tr[data-h
 @media(max-width:1100px){.howg,.wcg{grid-template-columns:repeat(2,minmax(0,1fr))}.fdg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.howg,.wcg,.fdg{grid-template-columns:1fr}.ctab{padding:22px 18px}}
 /* shared preview: only the owner can switch roles */
+.av.avp{background:#ccd center/cover no-repeat;aspect-ratio:1}.av.md{width:56px!important;height:56px!important;min-width:56px;font-size:19px}.av.lg{min-width:88px;aspect-ratio:1}
+.about{background:#fff;border:1px solid var(--ln);border-radius:16px;overflow:hidden;box-shadow:var(--sh);height:100%}.about .ah{display:flex;align-items:center;gap:14px;padding:18px 20px}.about .ah h3{margin:0;font-size:18px;color:var(--tx)}.about .ah .sub{color:var(--mu);font-size:13px;margin-top:3px;display:flex;align-items:center;gap:6px}.about .ah .ed{margin-left:auto;white-space:nowrap}
+.about blockquote{margin:0 20px 16px;padding:11px 15px;background:var(--y2);border-left:4px solid var(--y);border-radius:0 10px 10px 0;font-size:15px;color:#2B3650;font-style:italic}
+.about .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--ln)}.about .facts>div{padding:12px 18px;border-top:1px solid var(--ln);min-width:0}.about .facts>div:nth-child(-n+2){border-top:0}.about .facts>div:nth-child(even){border-left:1px solid var(--ln)}.about .facts>div:last-child:nth-child(odd){grid-column:1/-1}
+.about .facts small{display:block;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mu);margin-bottom:3px}.about .facts b{display:block;font-size:15px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcard{height:100%;box-sizing:border-box}.gch{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.gtop{display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px;align-items:center}.gbig{background:var(--nv);color:#fff;border-radius:14px;padding:14px;text-align:center}.gbig small{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--y)}.gbig b{display:block;font-size:40px;line-height:1.1;font-weight:900}
+.gdl{margin:0}.gdl div{padding:7px 0}.gchart{margin-top:10px}.gform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mf{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px;color:#3B4660}.mf .fi{font-weight:500;width:100%;box-sizing:border-box}.mf.full{grid-column:1/-1}.priv{font-size:12px;color:var(--mu);font-weight:600}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.melay{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+.phrow{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.sws{display:flex;flex-wrap:wrap;gap:8px}.swb{width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--ln);cursor:pointer;padding:0}.swb.on{box-shadow:0 0 0 3px var(--nv)}
+@media(max-width:1000px){.melay{grid-template-columns:1fr}}@media(max-width:560px){.mgrid,.gform,.gtop{grid-template-columns:1fr}.mgrid>span{display:none}}
 .metop{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}.metop:hover,.metop.on{background:rgba(255,255,255,.2)}.metop .av{width:28px;height:28px;font-size:11px}@media(max-width:560px){.metop{padding:2px}.metop span:not(.av){display:none}}
 .mehero{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}.meh{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
 .mesw{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#B5C0D8}.mesw select{font:600 14px Montserrat,sans-serif;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:#fff;color:var(--nv);max-width:260px;text-transform:none;letter-spacing:0}
@@ -371,8 +382,8 @@ details.hl .chev{transition:transform .2s;color:var(--mu)}details.hl[open] .chev
 <div id="pop" role="tooltip"></div>
 <button id="askb" aria-expanded="false" aria-controls="askp"><span>✦</span><b>Ask CGL</b></button>
 <div id="askp" role="dialog" aria-label="Ask Cross Club Golf"><div class="hd"><div><b>Ask Cross Club Golf</b><small>League assistant · answers from this site's standings, schedule and rules</small></div><button id="askx" aria-label="Close">×</button></div><div id="askl" aria-live="polite"><div class="am b">Hi! Ask me about standings, playoffs, rules, players, partners or the schedule.</div></div><div class="ft"><div class="sug"><button data-ask="Who's leading my division?">Leaders</button><button data-ask="How does a conceded hole count?">Concessions</button><button data-ask="Who are the best partner pairings?">Best pairings</button><button data-ask="What's on the schedule next week?">Next week</button></div><form id="askf"><input id="askq" placeholder="Ask anything about the league…" aria-label="Ask a question" autocomplete="off"><button class="btn sm" type="submit">Ask</button></form></div></div>
-<script src="./scoring.js?v=1797617536"></script>
-<script src="./rulebook.js?v=1797617536"></script>
-<script src="./app.js?v=1797617536"></script>
+<script src="./scoring.js?v=1797619672"></script>
+<script src="./rulebook.js?v=1797619672"></script>
+<script src="./app.js?v=1797619672"></script>
 </body>
 </html>

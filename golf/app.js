@@ -27,7 +27,8 @@ const pairName = (ids) => ids.filter(Boolean).map(last).join(" / ");
 const ini = (n) => String(n || "").split(/\s+/).filter((w) => /^[A-Z]/.test(w) && !["Golf", "Club", "Country", "Course", "Links", "Municipal", "The"].includes(w)).map((w) => w[0]).join("").slice(0, 3);
 const bd = (clubId, cls = "") => { const c = club(clubId); return `<span class="bd ${cls}" style="background:${esc(c.color)}" aria-hidden="true">${esc(ini(c.name))}</span>`; };
 const AVC = ["#003AB8", "#0B7650", "#7E5E00", "#AE3623", "#5B3FA6", "#0D5C63", "#8A1C2B", "#2F6B3A"];
-const av = (pid, cls = "") => { const n = pl(pid)?.name || "?"; const c = AVC[[...n].reduce((a, ch) => a + ch.charCodeAt(0), 0) % AVC.length]; return `<span class="av ${cls}" style="background:${c}" aria-hidden="true">${esc(n.split(" ").map((w) => w[0]).join("").slice(0, 2))}</span>`; };
+let PROF = load("ccg3-prof", {}), MED = null;
+const av = (pid, cls = "") => { const n = pl(pid)?.name || "?", pr = { ...(PROF[pid] || {}), ...(MED && MED._pid === pid ? MED : {}) }; if (pr.photo) return `<span class="av avp ${cls}" style="background-image:url('${pr.photo}')" aria-hidden="true"></span>`; const c = pr.color || AVC[[...n].reduce((a, ch) => a + ch.charCodeAt(0), 0) % AVC.length]; return `<span class="av ${cls}" style="background:${c}" aria-hidden="true">${esc(n.split(" ").map((w) => w[0]).join("").slice(0, 2))}</span>`; };
 const tl = (tid, sm) => { const t = team(tid); return `<a class="tm" href="#team-${t.id}">${bd(t.clubId, sm ? "sm" : "")}<span>${esc(t.name)}</span></a>`; };
 const pll = (pid, a = true) => `<a class="tm" href="#player-${pid}">${a ? av(pid) : ""}<span>${esc(pname(pid))}</span></a>`;
 const TRACK = { PRIVATE: "Private", SEMI_PRIVATE: "Semi-Private", PUBLIC: "Public" };
@@ -562,9 +563,84 @@ V.player = (pid) => {
   const p = pl(pid); if (!p) return notFound();
   const t = team(p.teamId), d = div(t.divisionId), c = club(t.clubId), S = stats(d.id), s = S.P[pid], log = (S.log[pid] || []).sort((a, b) => a.m.teeTime.localeCompare(b.m.teeTime));
   const partners = s ? Object.values(s.partners).sort((a, b) => b.gp - a.gp || b.pts - a.pts) : [];
-  return `<div class="dhero" style="display:flex;gap:22px;align-items:center;flex-wrap:wrap">${av(pid, "lg")}<div><p class="lab">${esc(divName(d))} · ${esc(c.name)}</p><h1>${esc(p.name)}</h1><p><a href="#team-${t.id}" style="color:#fff;font-weight:700">${esc(t.name)}</a> · GHIN ${p.idx.toFixed(1)} · SLR ${p.slr.toFixed(1)} · ${p.verified ? "GHIN verified" : "GHIN pending league verification"}</p></div></div>
-  <div class="pg">${pStats(pid)}</div>`;
+  return `<div class="dhero" style="display:flex;gap:22px;align-items:center;flex-wrap:wrap">${av(pid, "lg")}<div><p class="lab">${esc(divName(d))} · ${esc(c.name)}</p><h1>${esc(p.name)}</h1><p><a href="#team-${t.id}" style="color:#fff;font-weight:700">${esc(t.name)}</a> · GHIN ${bioOf(pid).ghinLinked ? fmt(effIdx(p)) : "not connected"} · SLR ${p.slr.toFixed(1)}</p></div></div>
+  <div class="pg">${pid === meId() && role !== "guest" ? `<div class="warn mel" style="margin-bottom:16px">This is your public player page. <a href="#me">Edit your profile →</a></div>` : ""}<div class="g2 meg" style="margin-bottom:20px"><div>${aboutCard(pid)}</div>${ghinCard(pid)}</div>${pStats(pid)}</div>`;
 };
+
+// ---------- player bio (editable) + GHIN connection ----------
+const QUOTES = ["Fairways and greens. Mostly greens.", "Will lay up when it counts.", "Best putter on the team. Ask anyone.", "Here for the 19th hole.", "Drives for show, scrambles for dough.", "Never met a bunker I liked.", "Reads greens better than emails.", "One good shot keeps me coming back."];
+const TOWNS = ["Manalapan", "Freehold", "Colts Neck", "Howell", "Marlboro", "Holmdel", "Red Bank", "Middletown", "Englishtown", "Millstone", "Jackson", "Wall"];
+const hsh = (x) => [...x].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+const bioOf = (pid) => {
+  const p = pl(pid), h = hsh(pid), idx = p.idx;
+  const base = { quote: QUOTES[h % QUOTES.length], town: TOWNS[(h >>> 3) % TOWNS.length], since: String(1994 + ((h >>> 5) % 25)), fav: D.clubs[(h >>> 7) % D.clubs.length].name, tees: idx < 10 ? "Blue" : idx < 20 ? "White" : "Gold", avail: ["Weeknights", "Weekends", "Either"][(h >>> 9) % 3], email: "", phone: "",
+    ghinLinked: effSt(p) !== "PENDING", ghinNum: p.ghin };
+  return { ...base, ...(PROF[pid] || {}), ...(MED && MED._pid === pid ? MED : {}) };
+};
+const GSTL = { VERIFIED: ["Verified by the league", "g"], CAPTAIN_VERIFIED: ["Captain verified", "y"], PENDING: ["Pending league check", "y"] };
+const aboutCard = (pid, { edit } = {}) => {
+  const b = bioOf(pid), p = pl(pid), t = team(p.teamId);
+  const facts = [["Hometown", `${b.town}, NJ`], ["Playing since", b.since], ["Favorite course", b.fav], ["Usual tees", b.tees], ["Prefers", b.avail]];
+  return `<section class="about" aria-label="About ${esc(p.name)}"><div class="ah">${av(pid, "md")}<div><h3>About ${esc(p.name.split(" ")[0])}</h3><div class="sub">${bd(t.clubId, "sm")} ${esc(t.name)}</div></div>${edit ? `<button class="btn o sm ed" data-seg="me" data-v="edit">✎ Edit profile</button>` : ""}</div>
+    ${b.quote ? `<blockquote>“${esc(b.quote)}”</blockquote>` : ""}<div class="facts">${facts.map(([l, v]) => `<div><small>${l}</small><b title="${esc(v)}">${esc(v)}</b></div>`).join("")}</div></section>`;
+};
+const ghinCard = (pid, { own } = {}) => {
+  const p = pl(pid), b = bioOf(pid), t = team(p.teamId), d = div(t.divisionId);
+  if (!b.ghinLinked) {
+    if (!own) return `<section class="card gcard"><h3>GHIN</h3><p class="note" style="margin:0">${esc(p.name.split(" ")[0])} hasn't connected a GHIN number yet. They can't be put in a lineup until it's connected and checked (Rulebook <a href="#rulebook-12.1">12.1</a>).</p></section>`;
+    return `<section class="card gcard"><div class="gch"><h3 style="margin:0">Connect your GHIN</h3><span class="pill r">Not connected</span></div>
+      <p class="note">Your GHIN Handicap Index sets your division. Connect it once and it updates here every time GHIN revises it (1st and 15th of the month). You can't be put in a lineup until it's connected.</p>
+      <div class="gform"><label class="mf"><span>GHIN number</span><input class="fi" id="ghinNum" inputmode="numeric" maxlength="10" placeholder="e.g. 4103886" value="${esc(b.ghinNum || "")}"></label><label class="mf"><span>Last name</span><input class="fi" id="ghinLast" value="${esc(p.name.split(" ").slice(-1)[0])}"></label></div>
+      <div class="gcta" style="margin:12px 0 0"><button class="btn" data-ghin-connect>Connect GHIN</button><a class="lnk" href="https://www.ghin.com/" target="_blank" rel="noopener">Don't know your number? Look it up on GHIN →</a></div>
+      <p class="note" style="margin:12px 0 0;font-size:12.5px">Demo: no real GHIN lookup happens here. The live site would connect through GHIN's official sign-in.</p></section>`;
+  }
+  const h = effHist(p), last = h[h.length - 1], st = GSTL[effSt(p)] || GSTL.PENDING, idx = effIdx(p);
+  const yr = h.filter((x) => +new Date(x[0]) >= +new Date(last[0]) - 365 * 864e5), low = Math.min(...yr.map((x) => x[1]));
+  const fits = idx >= d.indivFloor && idx <= d.indivCap;
+  return `<section class="card gcard"><div class="gch"><h3 style="margin:0">GHIN${tip("ghin")}</h3><span class="pill ${st[1]}">${st[0]}</span></div>
+    <div class="gtop"><div class="gbig"><small>Handicap Index</small><b>${fmt(idx)}</b></div>
+      <dl class="medl gdl"><div><dt>GHIN number</dt><dd>${esc(b.ghinNum || p.ghin)}</dd></div><div><dt>Last revision</dt><dd>${esc(day(last[0] + "T12:00:00", { month: "short", day: "numeric", year: "numeric" }))}</dd></div><div><dt>Low index (12 mo)</dt><dd>${fmt(low)}</dd></div><div><dt>Division range</dt><dd>${d.indivFloor}–${d.indivCap} ${fits ? '<span class="pill g">In range</span>' : '<span class="pill r">Out of range</span>'}</dd></div></dl></div>
+    <div class="gchart">${ghinChart(p)}</div>
+    ${own ? `<div class="gcta" style="margin:10px 0 0"><button class="btn o sm" data-ghin-refresh>Refresh from GHIN</button><button class="btn o sm" data-ghin-off>Disconnect</button></div><p class="note" style="margin:10px 0 0;font-size:12.5px">${effSt(p) === "PENDING" ? "Connected. The league checks new GHIN numbers before your first lineup, usually within a day." : "Your index updates automatically when GHIN revises it."}</p>` : ""}</section>`;
+};
+const medit = (pid) => {
+  const b = bioOf(pid), p = pl(pid), cur = { ...(PROF[pid] || {}), ...(MED || {}) };
+  const f = (k, l, ph, ty = "text") => `<label class="mf"><span>${l}</span><input class="fi" type="${ty}" data-pf="${k}" value="${esc(String(b[k] ?? ""))}" placeholder="${esc(ph)}"></label>`;
+  const s = (k, l, opts) => `<label class="mf"><span>${l}</span><select class="fi" data-pf="${k}">${opts.map((o) => `<option${String(b[k]) === o ? " selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`;
+  const years = []; for (let y = 2026; y >= 1970; y--) years.push(String(y));
+  return `<div class="melay"><div>
+    <div class="card"><h3 style="margin-top:0">Photo</h3><div class="phrow">${av(pid, "lg")}<div><div class="gcta" style="margin:0"><label class="btn o sm" style="cursor:pointer">Upload a photo<input type="file" accept="image/*" data-pf-photo hidden></label>${cur.photo ? '<button class="btn o sm" data-pf-nophoto>Remove photo</button>' : ""}</div>
+      <p class="note" style="margin:10px 0 6px">No photo? Pick a colour for your initials.</p><div class="sws">${AVC.map((c) => `<button class="swb${(cur.color || "") === c && !cur.photo ? " on" : ""}" data-pf-color="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join("")}</div></div></div></div>
+    <div class="card" style="margin-top:16px"><h3 style="margin-top:0">About you</h3><div class="mgrid">
+      <label class="mf full"><span>Something about you</span><textarea class="fi" rows="2" maxlength="120" data-pf="quote" placeholder="Drives for show, scrambles for dough.">${esc(b.quote || "")}</textarea></label>
+      ${f("town", "Hometown (NJ)", "Manalapan")}${s("since", "Playing since", years)}
+      ${s("fav", "Favorite course", D.clubs.map((c) => c.name))}${s("tees", "Usual tees", ["Black", "Blue", "White", "Gold", "Red"])}
+      ${s("avail", "Prefers to play", ["Weeknights", "Weekends", "Either"])}<span></span>
+      ${f("email", 'Email <span class="priv">· private</span>', "you@email.com", "email")}${f("phone", 'Phone <span class="priv">· private</span>', "(732) 555-0100", "tel")}
+    </div><div class="gcta" style="margin:16px 0 0"><button class="btn" data-pf-save>Save profile</button><button class="btn o" data-pf-undo>Undo changes</button><a class="lnk" href="#player-${pid}" style="margin-left:auto">View my public page →</a></div>
+    <p class="note" style="margin:10px 0 0;font-size:12.5px">Email and phone are only shown to your captain and the league. Demo: changes save on this device only.</p></div></div>
+    <div><div class="lab" style="margin:4px 2px 8px">Preview · what other players see</div><div id="mepv">${aboutCard(pid)}</div></div></div>`;
+};
+const mePv = () => { const el = document.getElementById("mepv"); if (el && MED) el.innerHTML = aboutCard(MED._pid); document.querySelectorAll(".phrow .av").forEach((x) => (x.outerHTML = av(MED._pid, "lg"))); };
+document.addEventListener("input", (e) => { const k = e.target.dataset?.pf; if (!k) return; MED = MED || { _pid: meId() }; MED[k] = e.target.value; mePv(); });
+document.addEventListener("change", (e) => {
+  const k = e.target.dataset?.pf; if (k) { MED = MED || { _pid: meId() }; MED[k] = e.target.value; mePv(); return; }
+  if (e.target.matches("[data-pf-photo]")) { const f = e.target.files?.[0]; if (!f) return; const img = new Image(); img.onload = () => { const c = document.createElement("canvas"), z = 200, r = Math.max(z / img.width, z / img.height); c.width = c.height = z; c.getContext("2d").drawImage(img, (z - img.width * r) / 2, (z - img.height * r) / 2, img.width * r, img.height * r); MED = MED || { _pid: meId() }; MED.photo = c.toDataURL("image/jpeg", 0.82); URL.revokeObjectURL(img.src); keepScroll(render); }; img.src = URL.createObjectURL(f); }
+});
+app.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-pf-color],[data-pf-nophoto],[data-pf-save],[data-pf-undo],[data-ghin-connect],[data-ghin-refresh],[data-ghin-off]"); if (!t) return;
+  const pid = meId(), keep = (o) => { PROF[pid] = { ...(PROF[pid] || {}), ...o }; store("ccg3-prof", PROF); };
+  if (t.dataset.pfColor) { MED = MED || { _pid: pid }; MED.color = t.dataset.pfColor; MED.photo = ""; keepScroll(render); }
+  else if (t.hasAttribute("data-pf-nophoto")) { MED = MED || { _pid: pid }; MED.photo = ""; keepScroll(render); }
+  else if (t.hasAttribute("data-pf-save")) { if (MED) { const { _pid, ...rest } = MED; keep(rest); } MED = null; SEG.me = "overview"; toast("Profile saved"); render(); scrollTo(0, 0); }
+  else if (t.hasAttribute("data-pf-undo")) { MED = null; keepScroll(render); }
+  else if (t.hasAttribute("data-ghin-connect")) {
+    const n = (document.getElementById("ghinNum")?.value || "").replace(/\D/g, ""), last = (document.getElementById("ghinLast")?.value || "").trim();
+    if (n.length < 6) { toast("Enter your GHIN number (6 to 8 digits)"); return; } if (!last) { toast("Enter your last name as it shows on GHIN"); return; }
+    t.disabled = true; t.textContent = "Checking GHIN…"; setTimeout(() => { keep({ ghinLinked: true, ghinNum: n }); toast("GHIN connected"); keepScroll(render); }, 900);
+  } else if (t.hasAttribute("data-ghin-refresh")) { const h = effHist(pl(pid)); toast(`Up to date. Last GHIN revision ${day(h[h.length - 1][0] + "T12:00:00")}.`); }
+  else if (t.hasAttribute("data-ghin-off")) { keep({ ghinLinked: false }); toast("GHIN disconnected"); keepScroll(render); }
+});
 
 // ---------- my profile (player view) ----------
 const meId = () => { const saved = load(LS.me, null); if (saved && pl(saved)) return saved; const t2 = D.players.filter((p) => p.teamId === "team-2"); return (t2.find((p) => p.name !== team("team-2").captain) || D.players[0]).id; };
@@ -580,19 +656,22 @@ V.me = () => {
     <p class="note" style="margin:0 0 12px">${esc(day(next.teeTime, { weekday: "long", month: "long", day: "numeric" }))} · ${esc(time(next.teeTime))} · ${esc(clubOfCourse(next.courseId).name)} · ${next.home === t.id ? "home" : "away"} · ${d.holes} holes</p>
     ${nx ? `<div class="mepair"><div><small>Your pairing</small><b>Match ${nx.n}</b></div><div><small>Partner</small><b>${pll(nx.mate)}</b></div><div><small>Against</small><b>${esc(pairName(nx.opp || []))}</b></div></div>` : `<div class="warn" style="margin:0">Pairings aren't posted yet. Your captain, ${esc(t.captain)}, sets them before lineup lock (24 hours before tee time).</div>`}
     <div class="gcta" style="margin:14px 0 0"><a class="btn" href="#match-${next.id}">Match preview</a><a class="btn o" href="#team-${t.id}">Home course guide</a></div></div>` : `<div class="card mecard"><p class="lab" style="margin:0">Your next match</p><h3 style="margin:4px 0">Regular season complete</h3><p class="note" style="margin:0"><a href="#playoffs">See the playoff grid →</a></p></div>`;
-  const acct = [["Team", `<a href="#team-${t.id}">${esc(t.name)}</a>`], ["Captain", esc(t.captain)], ["Division", esc(divFull(d))], ["Home course", `${esc(c.name)} · par ${co.holes.reduce((a, h) => a + h.par, 0)}`], ["GHIN index", `${fmt(effIdx(p))} ${p.verified ? '<span class="pill g">Verified</span>' : '<span class="pill y">Pending</span>'}`], ["Season dues", '$100 <span class="pill g">Paid</span>']];
-  return `<div class="dhero mehero"><div class="meh">${av(pid, "lg")}<div><p class="lab">My profile · ${esc(divName(d))}</p><h1>${esc(p.name)}</h1><p><a href="#team-${t.id}" style="color:#fff;font-weight:700">${esc(t.name)}</a> · ${esc(c.name)} · #${mine.rank} in the division (${mine.w}-${mine.l}-${mine.t})</p></div></div>
-    <label class="mesw"><span>Demo: viewing as</span><select id="meSel" aria-label="Choose which player to view as">${opts}</select></label></div>
-  <div class="pg">
+  const acct = [["Team", `<a href="#team-${t.id}">${esc(t.name)}</a>`], ["Captain", esc(t.captain)], ["Division", esc(divFull(d))], ["Home course", `${esc(c.name)} · par ${co.holes.reduce((a, h) => a + h.par, 0)}`], ["GHIN index", bioOf(pid).ghinLinked ? `${fmt(effIdx(p))} <span class="pill ${(GSTL[effSt(p)] || GSTL.PENDING)[1]}">${effSt(p) === "VERIFIED" ? "Verified" : "Pending"}</span>` : '<span class="pill r">Not connected</span>'], ["Season dues", '$100 <span class="pill g">Paid</span>']];
+  const seg = SEG.me === "edit" ? "edit" : "overview"; if (MED && MED._pid !== pid) MED = null;
+  const hero = `<div class="dhero mehero"><div class="meh">${av(pid, "lg")}<div><p class="lab">My profile · ${esc(divName(d))}</p><h1>${esc(p.name)}</h1><p><a href="#team-${t.id}" style="color:#fff;font-weight:700">${esc(t.name)}</a> · ${esc(c.name)} · #${mine.rank} in the division (${mine.w}-${mine.l}-${mine.t})</p></div></div>
+    <label class="mesw"><span>Demo: signed in as</span><select id="meSel" aria-label="Choose which player to view as">${opts}</select></label></div>`;
+  if (seg === "edit") return hero + `<div class="pg">${segBtns("me", seg, [["overview", "Overview"], ["edit", "Edit profile"]])}${medit(pid)}</div>`;
+  return hero + `<div class="pg">${segBtns("me", seg, [["overview", "Overview"], ["edit", "Edit profile"]])}
     ${live ? `<a class="warn mel" href="#match-${live.id}"><b>● Your team is on the course now.</b> ${lv ? `You're in Match ${lv.n} with ${esc(pname(lv.mate))}.` : ""} Follow it live →</a>` : ""}
     <div class="g2 meg">${nextCard}
     <div class="card"><h3>My details</h3><dl class="medl">${acct.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div></div>
+    <div class="g2 meg" style="margin-top:20px"><div>${aboutCard(pid, { edit: true })}</div>${ghinCard(pid, { own: true })}</div>
     <h2 style="margin:26px 0 12px">My season</h2>${pStats(pid)}
     <h2 style="margin:26px 0 12px">Team schedule</h2>${rest.length ? rest.map((m) => `<div class="lday"><div class="lab">Week ${m.week} · ${esc(day(m.teeTime, { weekday: "long", month: "long", day: "numeric" }))} · ${m.home === t.id ? "home" : "away"}${slot(m) ? ` · you're in Match ${slot(m).n}` : ""}</div>${lrow(m)}</div>`).join("") : '<p class="note">No more regular-season matches.</p>'}
     <p class="note" style="margin-top:14px"><a href="#team-${t.id}">Full team page, roster and results →</a></p>
   </div>`;
 };
-document.addEventListener("change", (e) => { if (e.target.id === "meSel") { store(LS.me, e.target.value); render(); } });
+document.addEventListener("change", (e) => { if (e.target.id === "meSel") { store(LS.me, e.target.value); MED = null; render(); } });
 
 V.teams = () => {
   const d = dv(), st = standings(d.id);
