@@ -704,7 +704,7 @@ const KEY = 'ccf-demo-v2';
 const TZ = 'America/New_York';
 let S;
 const ui = { newsCat: 'all', lbSort: 'r', faTab: 'browse', faPos: 'All', faExp: 'All', field: 'standard', rb: 0, bracket: null, toast: null, g: 1 };
-window.APP = { get S() { return S; }, ui };
+window.APP = { get S() { return S; }, ui, PUBLIC: /(^|\.)github\.io$/.test(location.hostname) };
 
 function load() {
   try { const j = localStorage.getItem(KEY); if (j) { const d = JSON.parse(j); if (d.v === 2 && d.S) return d.S; } } catch (e) {}
@@ -826,7 +826,7 @@ APP.crest = crest;
 function viewAs(side) {
   const r = role();
   const teams = S.teams.map(t => `<option value="${t.id}"${myTeam() === t.id ? ' selected' : ''}>${esc(t.short)}</option>`).join('');
-  const sel = `<select id="${side ? 'vasel' : 'vatop'}" data-c="role" aria-label="View as"><option value="fan"${r === 'fan' ? ' selected' : ''}>Fan</option><option value="player"${r === 'player' ? ' selected' : ''}>Player</option><option value="captain"${r === 'captain' ? ' selected' : ''}>Captain</option><option value="commissioner"${r === 'commissioner' ? ' selected' : ''}>Commissioner</option></select>`;
+  const sel = `<select id="${side ? 'vasel' : 'vatop'}" data-c="role" aria-label="View as"><option value="fan"${r === 'fan' ? ' selected' : ''}>Fan</option><option value="player"${r === 'player' ? ' selected' : ''}>Player</option><option value="captain"${r === 'captain' ? ' selected' : ''}>Captain</option>${APP.PUBLIC ? '' : `<option value="commissioner"${r === 'commissioner' ? ' selected' : ''}>Commissioner</option>`}</select>`;
   const tsel = r === 'captain' || r === 'player' ? `<select data-c="vteam" aria-label="Team">${teams}</select>` : '';
   return side ? `<div class="sva">${sel}${tsel}</div>` : `<div class="acct" title="Preview the site as different people">${meId() ? `<a href="#me" title="My profile" style="display:flex">${APP.avatar ? APP.avatar(meId(), 30) : ''}</a>` : `<span class="av2">${r === 'commissioner' ? 'CM' : 'FN'}</span>`}<span class="rl">Viewing as</span>${sel}${tsel}</div>`;
 }
@@ -871,7 +871,7 @@ function footer() {
   return `<div class="foot-in"><div>${lockup(64)}<p>Cross Club Football is a 5v5 flag football league in Flemington, NJ. It started out of the Thanksgiving Turkey Bowl. Season 1: Spring 2027.</p></div>
   <div><b>Play</b><a href="#register">Join the league</a><a href="#free-agents">Free agents</a><a href="#schedule">Schedule</a><a href="#rulebook">Rulebook</a></div>
   <div><b>Follow</b><a href="#news">News</a><a href="#standings">Standings &amp; playoffs</a><a href="#leaders">Player stats</a><a href="#legacy">Legacy</a></div>
-  <div><b>Help</b><a href="#faq">FAQ</a><a href="#captain">Captain's Portal</a><a href="#admin">Admin</a></div></div><div class="foot-b">© 2026 Cross Club. Demo site with sample data.</div>`;
+  <div><b>Help</b><a href="#faq">FAQ</a><a href="#captain">Captain's Portal</a>${APP.PUBLIC ? '' : '<a href="#admin">Admin</a>'}</div></div><div class="foot-b">© 2026 Cross Club. Demo site with sample data.</div>`;
 }
 function bbar() {
   const h = activeTop(route()), r = role();
@@ -2800,6 +2800,7 @@ const PX_CSS = `<style>.px{width:100%;border-collapse:collapse;font-size:15px}.p
 .px tr.pexp td{background:#F3F6FB;padding:18px;text-align:left;white-space:normal}.pexp-in{display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px;align-items:start}
 .pexp-in .fc{width:240px;max-width:100%}.pst{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.pst div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}.pst b{display:block;font-size:22px;color:#0E1A33}.pst small{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;display:inline-flex;align-items:center}
 .ixbar{height:8px;border-radius:4px;background:#E6ECF7;overflow:hidden;min-width:60px;flex:1}.ixbar i{display:block;height:100%;background:var(--navy)}
+.howmvp{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:16px}.howmvp>summary{cursor:pointer;list-style:none;padding:12px 16px;font-weight:800;color:#0E1A33;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.howmvp>summary::-webkit-details-marker{display:none}.howmvp>summary span{font-weight:600;color:var(--mute);font-size:13px}.howmvp>summary::after{content:'▾';margin-left:auto;color:var(--mute)}.howmvp[open]>summary::after{content:'▴'}.howmvp .nodbox{margin:0;padding:0 14px 14px}
 .nodbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:18px}.nodbox .box4{padding:18px 20px}.nodbox h3{margin:0 0 6px;font-size:17px}.nodbox p{margin:0;color:#3B4660}
 @media(max-width:700px){.pexp-in{grid-template-columns:minmax(0,1fr);position:sticky;left:12px;width:calc(100vw - 58px)}.pexp-in .fc{margin:0 auto}.px tr.pexp td{padding:14px 0}}</style>`;
 const PST = [['leaders', 'MVP race & leaderboards'], ['players', 'Player cards']];
@@ -2824,9 +2825,9 @@ P.leaders = () => {
   }[tab];
   const rowsOf = (rows, cells, n, key) => rows.map((x, i) => `<tr class="prow${open === key + x.id ? ' open' : ''}" data-a="pexp" data-k="${key}${x.id}" tabindex="0" aria-expanded="${open === key + x.id}"><td style="width:34px"><b>${i + 1}</b></td><td>${who(x.id, x.team)}</td>${cells(x)}</tr>${open === key + x.id ? pexp(x, n) : ''}`).join('');
   return PX_CSS + hdr(season(), 'Player Stats', 'Tap any player to open their card right here.', PST, 'leaders') + `
-  <div class="nodbox"><div class="box4"><h3>What's an MVP nod?${tip('nod')}</h3><p>After every Saturday, each captain names the <b>one player from the other team</b> who hurt them the most. That pick is an MVP nod. Nobody can get a nod from their own captain. So <b>3 nods</b> = 3 opponents each said “you were the best player we faced.”</p></div>
+  <details class="howmvp"><summary>How the MVP race works <span>MVP nods, MVP Index, OVR</span></summary><div class="nodbox"><div class="box4"><h3>What's an MVP nod?${tip('nod')}</h3><p>After every Saturday, each captain names the <b>one player from the other team</b> who hurt them the most. That pick is an MVP nod. Nobody can get a nod from their own captain. So <b>3 nods</b> = 3 opponents each said “you were the best player we faced.”</p></div>
    <div class="box4"><h3>What's the MVP Index?${tip('index')}</h3><p>One score from 0 to 100 that ranks the MVP race: <b>40% MVP nods + 60% stats</b>. The league leader in each half gets 100, everyone else is scaled to them.</p></div>
-   <div class="box4"><h3>What's OVR?${tip('ovr')}</h3><p>A Madden-style overall rating from 60 to 99, built from everything a player did this season: TDs caught and thrown, interceptions, pick-sixes and MVP nods.</p></div></div>
+   <div class="box4"><h3>What's OVR?${tip('ovr')}</h3><p>A Madden-style overall rating from 60 to 99, built from everything a player did this season: TDs caught and thrown, interceptions, pick-sixes and MVP nods.</p></div></div></details>
   <div class="box4" style="overflow:hidden"><div class="row between" style="padding:16px 18px 6px"><h3 style="margin:0">Season MVP race</h3><div class="chips4" style="margin:0"><button class="${sort === 'index' ? 'on' : ''}" data-a="mvpsort" data-k="index">By MVP Index</button><button class="${sort === 'nods' ? 'on' : ''}" data-a="mvpsort" data-k="nods">By MVP nods</button></div></div>
    <div style="overflow-x:auto"><table class="px"><thead><tr><th>#</th><th>Player</th><th>OVR${tip('ovr')}</th><th>MVP nods${tip('nod')}</th><th>Stat pts${tip('statpts')}</th><th style="width:26%">MVP Index${tip('index')}</th></tr></thead><tbody>
    ${rowsOf(race, x => `<td>${APP.ovr(x.id)}</td><td>${x.mvp}</td><td>${r1(x.statPts)}</td><td><div class="row" style="flex-wrap:nowrap;justify-content:flex-end"><div class="ixbar"><i style="width:${x.index}%"></i></div><b style="width:30px;text-align:right">${Math.round(x.index)}</b></div></td>`, 6, 'm:')}</tbody></table></div></div>
@@ -3823,6 +3824,14 @@ ACT.svw2 = el => { ui.svw2 = el.dataset.k; APP.render(); };
 ACT.vtog = () => { ui.vopen = !ui.vopen; APP.render(); };
 const prev = APP.onChange;
 APP.onChange = e => { if (e.target && e.target.dataset && e.target.dataset.c === 'stm2') { ui.stm = e.target.value; APP.render(); return; } return prev && prev(e); };
+}
+
+// ---------- Public link: no commissioner view, no admin pages ----------
+if (APP.PUBLIC) {
+  const P = APP.PAGES, S = () => APP.S;
+  const b0 = APP.boot; APP.boot = (...a) => { const r = b0(...a); if (S() && S().view && S().view.role === 'commissioner') { S().view.role = 'captain'; APP.save(); APP.render(); } return r; };
+  const block = () => `<div class="hd4"><div class="crumb">Commissioners only</div><h1>Admin is not part of this preview</h1><p>This demo shows the site as a fan, player or captain. <a href="#home">Back to home</a></p><div style="height:22px"></div></div>`;
+  Object.keys(P).filter(k => k === 'admin' || k.startsWith('admin-')).forEach(k => { P[k] = block; });
 }
 
 APP.boot();</script>

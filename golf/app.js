@@ -1075,7 +1075,7 @@ function syncSide() {
 function setDiv(id) { DIV = id; store(LS.div, DIV); WK = null; syncSide(); render(); toast("Showing " + divFull(dv())); }
 $("#sTrk").addEventListener("change", (e) => { const first = D.divisions.find((x) => x.track === e.target.value); if (first) setDiv(first.id); });
 $("#sDiv").addEventListener("change", (e) => setDiv(e.target.value));
-const setRole = (v) => { if (!OWNER) v = "player"; role = v; store(LS.role, role); syncSide(); render(); if (role === "admin" && db) watchMsgs(); };
+const setRole = (v) => { if (!OWNER && v === "admin") v = "player"; role = v; store(LS.role, role); syncSide(); render(); if (role === "admin" && db) watchMsgs(); };
 $("#role").addEventListener("change", (e) => setRole(e.target.value));
 $("#role2").addEventListener("change", (e) => setRole(e.target.value));
 $("#burger").addEventListener("click", () => { const o = $("#side").classList.toggle("open"); $("#burger").setAttribute("aria-expanded", o); });
@@ -1557,7 +1557,7 @@ async function boot() {
   window.claude?.use?.("sample").then((sm) => { sample = sm || null; }).catch(() => {});
   // Only the league owner can switch "View as"; everyone the link is shared with sees the Player view.
   const ownerCheck = window.claude?.use ? window.claude.use("user").then(async (u) => (u ? !!(await u.isOwner()) : true)).catch(() => true) : Promise.resolve(!/github\.io$/.test(location.hostname));
-  ownerCheck.then((own) => { OWNER = own; document.body.classList.toggle("owner", own); if (!own && role !== "player") { role = "player"; store(LS.role, role); syncSide(); render(); } });
+  ownerCheck.then((own) => { OWNER = own; document.body.classList.toggle("owner", own); if (!own) { document.querySelectorAll('option[value="admin"]').forEach((o) => o.remove()); if (role === "admin") { role = "player"; store(LS.role, role); syncSide(); render(); } } });
   try { db = window.claude?.use ? await Promise.race([window.claude.use("db"), new Promise((r) => setTimeout(() => r(null), 10000))]) : null; } catch { db = null; }
   const setMode = (t) => { saveMode = t; const el = $("#savemode"); if (el) el.textContent = t; };
   const quiet = () => { const ae = document.activeElement; return ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName); };
