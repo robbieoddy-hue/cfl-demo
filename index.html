@@ -2531,10 +2531,13 @@ addEventListener('scroll', hideTip, true); addEventListener('hashchange', hideTi
 // ---------------- cartoon player avatars ----------------
 const SKIN = ['#F7D7BA', '#EDBE98', '#D9A273', '#BC8256', '#946143', '#6A412B'];
 const HAIR = ['#1C130D', '#3A2416', '#5E3A1F', '#8E5D33', '#C9A066', '#2A2A2A'];
+APP.AV = { SKIN, HAIR };
 function hsh(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+APP.avatarParts = id => { const h = hsh(id), pick = (n, sh) => (h >>> sh) % n, o = (pl(id) || {}).av || {}; return { skin: o.skin ?? pick(6, 0), hair: o.hair ?? pick(6, 3), style: o.style ?? pick(6, 6), beard: o.beard ?? pick(4, 9), band: o.band ?? (pick(5, 12) === 0 ? 1 : 0), brow: o.brow ?? pick(3, 15) }; };
 function avatar(id, size) {
   const p = pl(id) || { name: '?', jersey: '' }, h = hsh(id), pick = (n, sh) => (h >>> sh) % n;
-  const skin = SKIN[pick(6, 0)], hair = HAIR[pick(6, 3)], style = pick(6, 6), beard = pick(4, 9), band = pick(5, 12) === 0, brow = pick(3, 15);
+  const o = p.av || {}, has = k => o[k] != null;
+  const skin = SKIN[has('skin') ? o.skin : pick(6, 0)], hair = HAIR[has('hair') ? o.hair : pick(6, 3)], style = has('style') ? o.style : pick(6, 6), beard = has('beard') ? o.beard : pick(4, 9), band = has('band') ? !!o.band : pick(5, 12) === 0, brow = has('brow') ? o.brow : pick(3, 15);
   const shade = 'rgba(0,0,0,.12)', num = p.jersey != null ? p.jersey : '';
   const hairs = [
     `<path d="M19 27c0-9 6-15 13-15s13 6 13 15c-2-4-6-7-13-7s-11 3-13 7z" fill="${hair}"/>`, // short crop
@@ -3434,9 +3437,25 @@ P.me = () => {
   const fld = (k, l, inp) => `<label class="mf"><span>${l}</span>${inp}</label>`;
   const txt = (k, l, ph, ty = 'text') => fld(k, l, `<input class="inp" type="${ty}" data-c="me" data-k="${k}" value="${esc(String(v(k)))}" placeholder="${esc(ph)}">`);
   const sel = (k, l, opts) => fld(k, l, `<select class="inp" data-c="me" data-k="${k}">${opts.map(o => `<option${String(v(k)) === o ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`);
-  return APP.CSS4() + `<style>.mf{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px;color:#3B4660}.mf .inp{font-weight:500}.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.mgrid .full{grid-column:1/-1}@media(max-width:640px){.mgrid{grid-template-columns:1fr}}.melay{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}@media(max-width:1000px){.melay{grid-template-columns:1fr}}.priv{font-size:12px;color:var(--mute);font-weight:600}</style>
+  const ap = Object.assign(APP.avatarParts(id), d.av || {});
+  const pv = (ov, sz) => { const keep = p.av; p.av = Object.assign({}, ap, ov); const h = APP.avatar(id, sz); p.av = keep; return h; };
+  const sw = (k, cols) => cols.map((c, i) => `<button class="swb${ap[k] === i ? ' on' : ''}" data-a="meav" data-k="${k}" data-v="${i}" aria-label="${k} ${i + 1}" style="background:${c}"></button>`).join('');
+  const opts = (k, n, names) => Array.from({ length: n }, (_, i) => `<button class="avb${ap[k] === i ? ' on' : ''}" data-a="meav" data-k="${k}" data-v="${i}" title="${names[i]}">${pv({ [k]: i }, 46)}<small>${names[i]}</small></button>`).join('');
+  const avEd = `<div class="card avcard"><h3 style="margin-top:0">Your avatar</h3><div class="avtop">${pv({}, 96)}<div class="small muted">Pick a look. It shows next to your name everywhere on the site.</div></div>
+   <div class="avrow"><b>Skin tone</b><div class="sws">${sw('skin', APP.AV.SKIN)}</div></div>
+   <div class="avrow"><b>Hair</b><div class="avs">${opts('style', 6, ['Short', 'Swept', 'Curls', 'Buzzed', 'Flat top', 'Long'])}</div></div>
+   <div class="avrow"><b>Hair color</b><div class="sws">${sw('hair', APP.AV.HAIR)}</div></div>
+   <div class="avrow"><b>Facial hair</b><div class="avs">${opts('beard', 4, ['None', 'Stubble', 'Full beard', 'Goatee'])}</div></div>
+   <div class="avrow"><b>Headband</b><div class="sws"><button class="pillb${ap.band ? '' : ' on'}" data-a="meav" data-k="band" data-v="0">Off</button><button class="pillb${ap.band ? ' on' : ''}" data-a="meav" data-k="band" data-v="1">On</button></div></div>
+   <div class="avrow"><b>Jersey #</b><input class="inp" style="max-width:110px" type="number" min="0" max="99" data-c="me" data-k="jersey" value="${esc(String(d.jersey != null ? d.jersey : (p.jersey != null ? p.jersey : '')))}"></div></div>`;
+  return APP.CSS4() + `<style>.avcard{margin-bottom:20px}.avtop{display:flex;align-items:center;gap:16px;margin-bottom:10px}.avrow{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.avrow b{font-size:13px;color:#3B4660}
+.sws{display:flex;flex-wrap:wrap;gap:8px}.swb{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}.swb.on{box-shadow:0 0 0 3px var(--navy)}
+.avs{display:flex;flex-wrap:wrap;gap:8px}.avb{display:flex;flex-direction:column;align-items:center;gap:3px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:6px 6px 4px;cursor:pointer}.avb small{font-size:10.5px;font-weight:700;color:#3B4660}.avb.on{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset;background:#F4F7FC}
+.pillb{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;font:inherit;font-weight:700;cursor:pointer}.pillb.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+@media(max-width:640px){.avrow{grid-template-columns:1fr;gap:6px}}
+.mf{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px;color:#3B4660}.mf .inp{font-weight:500}.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.mgrid .full{grid-column:1/-1}@media(max-width:640px){.mgrid{grid-template-columns:1fr}}.melay{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}@media(max-width:1000px){.melay{grid-template-columns:1fr}}.priv{font-size:12px;color:var(--mute);font-weight:600}</style>
   <div class="hd4"><div class="crumb">${r ? esc(team(r.team).name) : 'Free agent'}</div><h1>My profile</h1><p>This is what other players see on your player page. Edit it any time.</p></div>
-  <div class="melay"><div class="card"><h3 style="margin-top:0">Edit your info</h3>
+  <div class="melay"><div>${avEd}<div class="card"><h3 style="margin-top:0">Edit your info</h3>
    <div class="mgrid">
     <div class="full">${fld('quote', 'Something about you', `<textarea class="inp" rows="2" maxlength="120" data-c="me" data-k="quote" placeholder="Talks trash, backs it up…">${esc(String(v('quote')))}</textarea>`)}</div>
     ${txt('age', 'Age', '30', 'number')}${sel('height', 'Height', HEIGHTS)}
@@ -3444,12 +3463,13 @@ P.me = () => {
     ${sel('exp', 'Flag football experience', ['New', 'Rec', 'Experienced'])}${sel('shirt', 'Shirt size', ['S', 'M', 'L', 'XL', 'XXL'])}
     ${txt('email', 'Email <span class="priv">· private</span>', 'you@email.com', 'email')}${txt('phone', 'Phone <span class="priv">· private</span>', '(908) 555-0100', 'tel')}
    </div>
-   <div class="row" style="margin-top:16px;gap:10px"><button class="btn" data-a="mesave">Save profile</button><button class="btn ghost" data-a="mereset">Undo changes</button><a class="small" href="#player-${id}" style="margin-left:auto">View my player page →</a></div></div>
-   <div><div class="small muted" style="font-weight:700;margin:4px 2px 0">PREVIEW</div><div id="mepv">${APP.aboutCard(id, { noEdit: 1, compact: 1 })}</div></div></div>`;
+   <div class="row" style="margin-top:16px;gap:10px"><button class="btn" data-a="mesave">Save profile</button><button class="btn ghost" data-a="mereset">Undo changes</button><a class="small" href="#player-${id}" style="margin-left:auto">View my player page →</a></div></div></div>
+   <div><div class="small muted" style="font-weight:700;margin:4px 2px 0">PREVIEW</div><div id="mepv">${(() => { const keep = JSON.parse(JSON.stringify(p)); applyDraft(id, d); const h = APP.aboutCard(id, { noEdit: 1, compact: 1 }); Object.keys(p).forEach(k => delete p[k]); Object.assign(p, keep); return h; })()}</div></div></div>`;
 };
-const applyDraft = (id, d) => { const p = pl(id); if (d.quote != null) p.bio = d.quote.trim(); if (d.age != null && +d.age) p.age = Math.max(16, Math.min(80, +d.age)); ['town', 'job', 'height', 'exp', 'email', 'phone', 'shirt'].forEach(k => { if (d[k] != null) p[k] = String(d[k]).trim(); }); };
+const applyDraft = (id, d) => { const p = pl(id); if (d.av) p.av = Object.assign({}, p.av || {}, d.av); if (d.jersey != null && d.jersey !== '') p.jersey = String(Math.max(0, Math.min(99, parseInt(d.jersey, 10) || 0))); if (d.quote != null) p.bio = d.quote.trim(); if (d.age != null && +d.age) p.age = Math.max(16, Math.min(80, +d.age)); ['town', 'job', 'height', 'exp', 'email', 'phone', 'shirt'].forEach(k => { if (d[k] != null) p[k] = String(d[k]).trim(); }); };
 ACT.mesave = () => { const id = APP.meId(); applyDraft(id, ui.meDraft || {}); ui.meDraft = null; APP.save(); toast('Profile saved'); APP.render(); };
 ACT.mereset = () => { ui.meDraft = null; APP.render(); };
+ACT.meav = el => { const d = ui.meDraft = Object.assign({}, ui.meDraft); d.av = Object.assign({}, d.av, { [el.dataset.k]: +el.dataset.v }); const y = scrollY; APP.render(); scrollTo(0, y); };
 const prevIn = APP.onInput;
 APP.onInput = e => {
   const el = e.target; if (el.dataset.c !== 'me') return prevIn && prevIn(e);
@@ -3605,7 +3625,7 @@ const MR_CSS = `<style>
 .mx .g .tl div{display:flex;gap:6px;padding:2px 0}.mx .g .tl i{font-style:normal;color:var(--mute);min-width:20px}
 .mx .ft{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:12px;font-size:13px;color:#3B4660}
 .mx .ft a.btn{margin-left:auto}
-.mr2{container-type:inline-size}.mr2 .sb{display:none}
+.mr2{container-type:inline-size}.mr2 .res{height:auto!important;min-height:0}.mr2 .go2{justify-self:end;display:flex;flex-direction:column;align-items:flex-end;gap:5px}.mr2 .go2 .go{justify-self:auto}.mr2 .sb{display:none}
 .sb table{width:100%;border-collapse:collapse}.sb td{padding:5px 0;font-size:15px}.sb td.t{display:flex;align-items:center;gap:8px;font-weight:700;min-width:0}.sb td.g{width:30px;text-align:center;color:var(--mute);font-weight:600}.sb td.g.w{color:#0E1A33;font-weight:800}
 .sb td.f{width:40px;text-align:center}.sb td.f b{display:inline-block;min-width:30px;border-radius:7px;padding:3px 0;background:var(--canvas);font-weight:800}.sb tr.win td.f b{background:var(--navy);color:var(--yellow)}.sb tr.lose td.t{color:#3B4660;font-weight:600}
 .sb th{font-size:10px;color:var(--mute);font-weight:700;text-align:center;padding:0 0 2px}.sb th:first-child{text-align:left}
@@ -3613,7 +3633,7 @@ const MR_CSS = `<style>
 @container (max-width: 860px){
 .mr2 .mr{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"when go" "sb sb"!important;gap:8px!important;padding:14px!important}
 .mr2 .mr .when{grid-area:when;border:0!important;padding:0!important;display:flex;gap:8px;align-items:baseline}.mr2 .mr .when small{display:inline!important}
-.mr2 .mr .go{grid-area:go}.mr2 .mr .tm,.mr2 .mr .res,.mr2 .mr .vs,.mr2 .mr .wh{display:none!important}.mr2 .sb{display:block;grid-area:sb}}
+.mr2 .mr .go2{grid-area:go}.mr2 .go2 .hl{display:none}.mr2 .mr .tm,.mr2 .mr .res,.mr2 .mr .vs,.mr2 .mr .wh{display:none!important}.mr2 .sb{display:block;grid-area:sb}}
 @media(max-width:900px){.mx .gg{grid-template-columns:1fr}.mx{padding:12px}}
 </style>`;
 APP.MR_CSS = MR_CSS;
@@ -3622,11 +3642,12 @@ APP.mrow = (x, o) => {
   const opt = o || {}, s = S(), d = done(x), dt = s.weeks[x.week - 1] ? s.weeks[x.week - 1].date : null, t = APP.myTeam(), cap = APP.role() === 'captain' && [x.home, x.away].includes(t), open = ui.mexp === x.id;
   let hw = 0, aw = 0; if (d) x.games.forEach(g => { if (g.h > g.a) hw++; else aw++; });
   const side = (tm, cls, w, l) => `<div class="tm ${cls}${d && w > l ? ' win' : d ? ' lose' : ''}">${badge(tm, 26)}<span><b>${esc(opt.full ? team(tm).name : team(tm).short)}</b>${d && w > l ? '<i class="wt">W</i>' : ''}</span></div>`;
-  const mid = d ? `<div class="res"><div class="big"><b class="${hw > aw ? 'w' : ''}">${hw}</b><span>–</span><b class="${aw > hw ? 'w' : ''}">${aw}</b></div><div class="gl">${x.games.map((g, i) => `<b title="Game ${i + 1}">${g.h}-${g.a}</b>`).join('')}</div>${x.status === 'pending_confirmation' ? '<span class="pend">Waiting to confirm</span>' : ''}<span class="hl">${open ? 'Hide highlights ▴' : 'Highlights ▾'}</span></div>` : `<div class="vs">vs</div>`;
+  const mid = d ? `<div class="res"><div class="big"><b class="${hw > aw ? 'w' : ''}">${hw}</b><span>–</span><b class="${aw > hw ? 'w' : ''}">${aw}</b></div><div class="gl">${x.games.map((g, i) => `<b title="Game ${i + 1}">${g.h}-${g.a}</b>`).join('')}</div>${x.status === 'pending_confirmation' ? '<span class="pend">Waiting to confirm</span>' : ''}</div>` : `<div class="vs">vs</div>`;
   let btn = `<a class="go" href="#series-${x.id}">${d ? 'Scorecard' : 'Preview'} →</a>`;
+  const hlb = d ? `<span class="hl">${open ? 'Hide highlights ▴' : 'Highlights ▾'}</span>` : '';
   if (cap && x.status === 'scheduled') btn = `<a class="go" href="#report-${x.id}" style="background:var(--yellow);border-color:var(--yellow)">Enter scorecard →</a>`;
   else if (cap && x.status === 'pending_confirmation' && x.submittedBy !== t) btn = `<a class="go" href="#report-${x.id}" style="background:var(--yellow);border-color:var(--yellow)">Confirm →</a>`;
-  const row = `<div class="mr" ${d ? `data-a="mexp" data-k="${x.id}" role="button" tabindex="0" aria-expanded="${open}"` : ''}><div class="when">${dt ? fmt(dt, { month: 'short', day: 'numeric' }) : ''}<small>${esc(x.kickoff || '')}</small></div>${side(x.home, 'h', hw, aw)}${mid}${side(x.away, 'a', aw, hw)}${sb(x, d, hw, aw)}<div class="wh">Field ${x.field}<small style="display:block;font-size:12px">${esc(APP.venue ? APP.venue().name : '')}</small></div>${btn}</div>`;
+  const row = `<div class="mr" ${d ? `data-a="mexp" data-k="${x.id}" role="button" tabindex="0" aria-expanded="${open}"` : ''}><div class="when">${dt ? fmt(dt, { month: 'short', day: 'numeric' }) : ''}<small>${esc(x.kickoff || '')}</small></div>${side(x.home, 'h', hw, aw)}${mid}${side(x.away, 'a', aw, hw)}${sb(x, d, hw, aw)}<div class="wh">Field ${x.field}<small style="display:block;font-size:12px">${esc(APP.venue ? APP.venue().name : '')}</small></div><div class="go2">${btn}${hlb}</div></div>`;
   return MR_CSS + `<div class="mr2${open ? ' open' : ''}">${row}${open && d ? panel(x) : ''}</div>`;
 };
 function sb(x, d, hw, aw) {
