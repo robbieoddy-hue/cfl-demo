@@ -220,7 +220,7 @@ V.home = () => {
   const svg = (k) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ico[k]}"/></svg>`;
   const wcard = (href, k, t, sub) => `<a class="wcd" href="${href}"><span class="wci">${svg(k)}</span><span><b>${t}</b><small>${sub}</small></span><span aria-hidden="true">→</span></a>`;
   const divs = D.divisions.map((x) => `<button class="fdb ${x.id === d.id ? "on" : ""}" data-home-div="${x.id}"><b>${esc(divName(x))}</b><small>Handicap ${x.indivFloor}–${x.indivCap} · ${x.holes} holes · ${SLOT[x.slot].toLowerCase()}s</small><span>Standings →</span></button>`).join("");
-  return `<section class="ghero2"><div class="wall" aria-hidden="true"><div class="wrow"><div class="wtr" style="--d:70s">${row1}${row1}</div></div><div class="wrow"><div class="wtr rev" style="--d:80s">${row2}${row2}</div></div></div>
+  return `<section class="ghero2"><div class="wall" aria-hidden="true"><div class="wrow"><div class="wtr" style="--d:70s">${row1}${row1}</div></div></div>
     <div class="gpanel"><p class="lab" style="color:var(--y)">Spring 2027 · ${esc(D.territory.name)}</p><h1>Registration <span class="y">is open.</span></h1><p class="lead">Rep your club in home-and-away two-person scrambles. Season starts the week of May 3 · $100 a player · 8 weeks, then playoffs.</p>
     <div class="gcta"><a class="btn" href="#join">Register to play</a><a class="btn o light" href="#join-club">Bring CGL to your club</a></div></div></section>
     <div class="pg">
